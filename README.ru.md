@@ -48,11 +48,10 @@ Chrome не отдаёт расширениям DOCTYPE страницы с XML,
 ## Разработка
 
 ```sh
-npm ci                           # Playwright, нужен только браузерным тестам
-npx playwright install chromium  # один раз
-npm test                         # юнит-тесты, нужен Node 22+
-npm run test:e2e                 # тесты в Chromium
-npm run build                    # архив для Chrome Web Store: dist/json-viewer.zip
+make install  # один раз, нужен только браузерным тестам
+make test     # юнит-тесты, нужен Node 22+
+make e2e      # тесты в Chromium
+make build    # архив для Chrome Web Store: dist/json-viewer.zip
 ```
 
 ## Права

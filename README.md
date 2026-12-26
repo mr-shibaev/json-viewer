@@ -49,11 +49,10 @@ Chrome does not give extensions the DOCTYPE of an XML page, so it is not shown.
 ## Development
 
 ```sh
-npm ci                           # Playwright, only for the browser tests
-npx playwright install chromium  # once
-npm test                         # unit tests, need Node 22+
-npm run test:e2e                 # tests in Chromium
-npm run build                    # package for the Chrome Web Store: dist/json-viewer.zip
+make install  # once, only for the browser tests
+make test     # unit tests, need Node 22+
+make e2e      # tests in Chromium
+make build    # package for the Chrome Web Store: dist/json-viewer.zip
 ```
 
 ## Permissions
