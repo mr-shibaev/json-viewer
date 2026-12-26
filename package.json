@@ -5,6 +5,10 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test",
+    "test:e2e": "playwright test",
     "build": "sh scripts/build.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
   }
 }

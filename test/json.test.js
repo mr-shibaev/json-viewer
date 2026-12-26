@@ -37,6 +37,47 @@ test('decodes letters but not control or invisible characters', () => {
   assert.equal(JV.readable('"\\\\u041f"'), '"\\\\u041f"');
 });
 
+// Line number by the text drawn in it.
+const lineWith = (doc, text) => doc.lines.findIndex((l) => doc.parts(l, false).map((p) => p[1]).join('').includes(text));
+
+test('builds paths', () => {
+  const doc = JV.json('{"a":{"b":[10,{"c d":1,"имя":2}]}}');
+  assert.equal(doc.path(0), '$');
+  assert.equal(doc.path(lineWith(doc, '10')), '$.a.b[0]');
+  assert.equal(doc.path(lineWith(doc, 'c d')), '$.a.b[1]["c d"]');
+  assert.equal(doc.path(lineWith(doc, 'имя')), '$.a.b[1].имя');
+  const open = lineWith(doc, '"b"');
+  assert.equal(doc.path(doc.lines[open].end), '$.a.b', 'a closing line has the path of its block');
+});
+
+test('copies values', () => {
+  const doc = JV.json('{"s":"a\\n\\u0416","n":1.10,"big":12345678901234567890,"o":{"x":[1,2],"y":{}},"e":[]}');
+  assert.equal(doc.value(lineWith(doc, '"s"')), 'a\nЖ');
+  assert.equal(doc.value(lineWith(doc, '"n"')), '1.10');
+  assert.equal(doc.value(lineWith(doc, '"e"')), '[]');
+  const block = '{\n  "x": [\n    1,\n    2\n  ],\n  "y": {}\n}';
+  const open = lineWith(doc, '"o"');
+  assert.equal(doc.value(open), block);
+  assert.equal(doc.value(doc.lines[open].end), block, 'a closing line copies its block');
+});
+
+test('copying everything matches JSON.stringify', () => {
+  const data = { a: [1, 'x', null, { b: [], c: {} }], d: { e: false } };
+  assert.equal(JV.json(JSON.stringify(data)).all(), JSON.stringify(data, null, 2));
+});
+
+test('draws collapsed blocks with and without a comma', () => {
+  const doc = JV.json('{"a":[1,2],"b":{"c":1}}');
+  const drawn = (text) => doc.parts(doc.lines[lineWith(doc, text)], true).map((p) => p[1]).join('');
+  assert.equal(drawn('"a"'), '"a": [...],  2');
+  assert.equal(drawn('"b"'), '"b": {...}  1');
+});
+
+test('links only whole web addresses', () => {
+  assert.equal(JV.link('https://example.com/a?b=1'), 'https://example.com/a?b=1');
+  for (const s of ['see https://example.com', 'https://example.com and more', 'javascript:alert(1)', 'https://']) assert.equal(JV.link(s), undefined);
+});
+
 test('themes define the same colors', () => {
   const keys = Object.keys(JV.themes.dark.colors).sort();
   for (const t of Object.values(JV.themes)) assert.deepEqual(Object.keys(t.colors).sort(), keys);
