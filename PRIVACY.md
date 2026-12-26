@@ -6,7 +6,7 @@ Local JSON Viewer is a small independent open source project. No company is behi
 
 [Русский](#политика-конфиденциальности-local-json-viewer)
 
-**Page content.** When you open a page, the extension checks its content type. On JSON and plain text pages it reads the text to see whether it is JSON and, if so, shows it in a readable form. This happens in your browser's memory. The content is not saved and is not sent anywhere.
+**Page content.** When you open a page, the extension checks its content type. On JSON, XML and plain text pages it reads the text to see whether it is JSON or XML and, if so, shows it in a readable form. This happens in your browser's memory. The content is not saved and is not sent anywhere.
 
 **Settings.** The extension stores your language, theme and font size in Chrome's local storage on your computer. Removing the extension deletes them.
 
@@ -26,7 +26,7 @@ Local JSON Viewer is a small independent open source project. No company is behi
 
 Local JSON Viewer это маленький независимый проект с открытым кодом. За ним не стоит никакая компания.
 
-**Содержимое страниц.** Когда ты открываешь страницу, расширение проверяет её тип. На страницах с JSON и простым текстом оно читает текст, чтобы понять, JSON ли это, и показать его в удобном виде. Всё происходит в памяти браузера. Содержимое не сохраняется и никуда не отправляется.
+**Содержимое страниц.** Когда ты открываешь страницу, расширение проверяет её тип. На страницах с JSON, XML и простым текстом оно читает текст, чтобы понять, JSON или XML ли это, и показать его в удобном виде. Всё происходит в памяти браузера. Содержимое не сохраняется и никуда не отправляется.
 
 **Настройки.** Язык, тема и размер шрифта хранятся в локальном хранилище Chrome на твоём компьютере. При удалении расширения они удаляются.
 

@@ -3,11 +3,12 @@ globalThis.JV = globalThis.JV || {};
 
 JV.MAX_CHARS = 5000; // longest value drawn in one row (copying is always full)
 
-JV.render = (lines, settings) => {
-  const { readable } = JV;
+// doc: a format object, described in json.js.
+JV.render = (doc, settings) => {
+  const { lines } = doc;
   let ROW;
   const el = (tag, cls, txt) => {
-    const e = document.createElement(tag);
+    const e = document.createElementNS('http://www.w3.org/1999/xhtml', tag); // XML pages need the namespace
     if (cls) e.className = cls;
     if (txt != null) e.textContent = txt;
     return e;
@@ -34,6 +35,7 @@ JV.render = (lines, settings) => {
   let query = '';
   let hits = [];
   let hit = -1;
+  let shownPath = -1;
 
   const root = el('div'); root.id = 'jv';
   const top = el('div', 'bar top');
@@ -51,13 +53,13 @@ JV.render = (lines, settings) => {
     el('span', 'gap'), count, search,
     button('previous', () => go(-1), '↑'),
     button('next', () => go(1), '↓'),
-    button('copyAll', (e) => copy(pretty(0, lines.length - 1), e.target)),
+    button('copyAll', (e) => copy(doc.all(), e.target)),
     button('raw', showRaw),
   );
   bottom.append(
     path,
-    button('copyPath', (e) => copy(pathOf(cur), e.target)),
-    button('copyValue', (e) => copy(valueOf(cur), e.target)),
+    button('copyPath', (e) => copy(doc.path(cur), e.target)),
+    button('copyValue', (e) => copy(doc.value(cur), e.target)),
   );
   view.append(spacer, rows);
   root.append(top, view, bottom);
@@ -115,20 +117,29 @@ JV.render = (lines, settings) => {
     return lo;
   }
 
-  function put(parent, cls, raw) {
-    let txt = readable(raw);
-    if (txt.length > JV.MAX_CHARS) txt = txt.slice(0, JV.MAX_CHARS) + '…';
+  // Punctuation and fold marks are drawn but not searched.
+  const searchable = (cls) => cls !== '' && cls !== 'fold' && cls !== 'cnt' && cls !== 'br';
+
+  function drawPart([cls, full, link]) {
+    const txt = full.length > JV.MAX_CHARS ? full.slice(0, JV.MAX_CHARS) + '…' : full;
     const span = el('span', cls);
-    if (query) {
-      const low = txt.toLowerCase();
-      let from = 0;
-      // Lowercasing can change length for a few letters; then skip marking.
-      for (let at; low.length === txt.length && (at = low.indexOf(query, from)) >= 0; from = at + query.length) {
-        span.append(txt.slice(from, at), el('mark', '', txt.slice(at, at + query.length)));
+    let target = span;
+    if (link) {
+      target = el('a');
+      target.href = link;
+      target.target = '_blank';
+      target.rel = 'noopener noreferrer';
+      span.append(target);
+    }
+    const low = query && searchable(cls) ? txt.toLowerCase() : '';
+    let from = 0;
+    // Lowercasing can change length for a few letters; then skip marking.
+    if (low.length === txt.length) {
+      for (let at; (at = low.indexOf(query, from)) >= 0; from = at + query.length) {
+        target.append(txt.slice(from, at), el('mark', '', txt.slice(at, at + query.length)));
       }
-      span.append(txt.slice(from));
-    } else span.textContent = txt;
-    parent.append(span);
+    }
+    target.append(txt.slice(from));
     return span;
   }
 
@@ -140,27 +151,7 @@ JV.render = (lines, settings) => {
     gut.append(el('span', '', String(i + 1).padStart(digits)));
     gut.append(el('span', 'arr' + (l.t === 'o' ? ' on' : ''), l.t === 'o' ? (l.f ? '▶' : '▼') : ''));
     const code = el('span', 'code', '  '.repeat(l.d));
-    if (l.k !== null) { put(code, 'k', l.k); code.append(': '); }
-    if (l.t === 'o' && l.f) {
-      code.append(el('span', 'fold', l.v + '...' + lines[l.end].v));
-      if (lines[l.end].comma) code.append(',');
-      code.append(el('span', 'cnt', '  ' + l.n));
-    } else {
-      const c = l.v[0];
-      if (l.t !== 'v' || c === '{' || c === '[') code.append(l.v);
-      else {
-        const span = put(code, c === '"' ? 's' : /[tfn]/.test(c) ? 'w' : 'n', l.v);
-        if (/^"https?:/.test(l.v) && l.v.length < 2000) {
-          const url = JSON.parse(l.v);
-          if (!/\s/.test(url)) {
-            const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-            a.append(...span.childNodes);
-            span.append(a);
-          }
-        }
-      }
-      if (l.comma) code.append(',');
-    }
+    code.append(...doc.parts(l, l.f).map(drawPart));
     row.append(gut, code);
     return row;
   }
@@ -175,8 +166,10 @@ JV.render = (lines, settings) => {
     // Keep the widest width seen, so sideways scroll does not jump.
     const w = rows.scrollWidth;
     if (w > (parseFloat(rows.style.minWidth) || 0) && w > view.clientWidth) rows.style.minWidth = w + 'px';
-    path.textContent = pathOf(cur);
-    path.title = path.textContent;
+    if (shownPath !== cur) {
+      shownPath = cur;
+      path.textContent = path.title = doc.path(cur);
+    }
   }
 
   function reveal(i) {
@@ -208,44 +201,35 @@ JV.render = (lines, settings) => {
     return res;
   }
 
-  function pathOf(i) {
-    const parts = [];
-    for (let l = lines[i]; l.p >= 0; l = lines[l.p]) {
-      const own = l.t === 'c' ? lines[l.open] : l;
-      if (own.k === null) parts.push('[' + l.i + ']');
-      else {
-        const k = JSON.parse(own.k);
-        parts.push(/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(k) ? '.' + k : '[' + JSON.stringify(k) + ']');
-      }
-    }
-    return '$' + parts.reverse().join('');
+  // Plain http pages have no clipboard API, only the older execCommand, and XML pages
+  // lack even that. They borrow it from an empty HTML frame. The frame must exist
+  // before the click, or Chrome does not let it copy.
+  let frame = null;
+  if (!navigator.clipboard && !(document instanceof HTMLDocument)) {
+    frame = el('iframe');
+    frame.tabIndex = -1;
+    frame.style.cssText = 'position:fixed;width:1px;height:1px;border:0;opacity:0';
+    root.append(frame);
   }
 
-  function pretty(a, b) {
-    const base = lines[a].d;
-    const out = [];
-    for (let i = a; i <= b; i++) {
-      const l = lines[i];
-      out.push('  '.repeat(l.d - base) + (l.k !== null && i !== a ? l.k + ': ' : '') + l.v + (l.comma && i !== b ? ',' : ''));
+  function copyOld(txt) {
+    const page = frame ? frame.contentDocument : document;
+    const t = page.createElement('textarea');
+    t.value = txt;
+    (frame ? page.body : root).append(t);
+    try {
+      t.focus();
+      t.select();
+      return page.execCommand('copy');
+    } catch { return false; } finally {
+      t.remove();
+      view.focus();
     }
-    return out.join('\n');
-  }
-
-  function valueOf(i) {
-    if (lines[i].t === 'c') i = lines[i].open;
-    const l = lines[i];
-    if (l.t === 'o') return pretty(i, l.end);
-    return l.v[0] === '"' ? JSON.parse(l.v) : l.v;
   }
 
   async function copy(txt, btn) {
     let ok = true;
-    try { await navigator.clipboard.writeText(txt); } catch {
-      // Plain http pages have no clipboard API.
-      const t = el('textarea'); t.value = txt; root.append(t); t.select();
-      ok = document.execCommand('copy');
-      t.remove();
-    }
+    try { await navigator.clipboard.writeText(txt); } catch { ok = copyOld(txt); }
     btn.textContent = JV.t(ok ? 'copied' : 'copyFailed');
     setTimeout(label, 1200);
   }
@@ -256,7 +240,7 @@ JV.render = (lines, settings) => {
     hit = -1;
     if (query) {
       lines.forEach((l, i) => {
-        if ((l.k !== null && readable(l.k).toLowerCase().includes(query)) || (l.t === 'v' && readable(l.v).toLowerCase().includes(query))) hits.push(i);
+        if (l.t !== 'c' && doc.parts(l, false).some(([cls, txt]) => searchable(cls) && txt.toLowerCase().includes(query))) hits.push(i);
       });
     }
     if (hits.length) go(1); else { showCount(); draw(); }

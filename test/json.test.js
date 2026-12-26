@@ -3,7 +3,7 @@ const assert = require('node:assert');
 require('../src/i18n.js');
 require('../src/themes.js');
 require('../src/settings.js');
-require('../src/parser.js');
+require('../src/json.js');
 const { JV } = globalThis;
 
 const join = (text) => JV.toLines(text).map((l) => (l.k === null ? '' : l.k + ':') + l.v + (l.comma ? ',' : '')).join('');

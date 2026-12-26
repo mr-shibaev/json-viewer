@@ -176,6 +176,23 @@ html.jv body > :not(#jv) {
   color: var(--jv-keyword);
 }
 
+#jv .tag {
+  color: var(--jv-tag);
+}
+
+#jv .br {
+  color: var(--jv-bracket);
+}
+
+#jv .attr {
+  color: var(--jv-attribute);
+}
+
+#jv .com {
+  color: var(--jv-comment);
+  font-style: italic;
+}
+
 #jv .fold {
   color: var(--jv-fold-text);
   background: var(--jv-fold-background);
