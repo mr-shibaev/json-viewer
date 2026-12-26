@@ -75,5 +75,5 @@ JV.language = 'en';
 
 JV.t = (key, ...values) => {
   const text = JV.languages[JV.language].texts[key] ?? JV.languages.en.texts[key] ?? key;
-  return text.replace(/\{(\d)\}/g, (_, i) => values[i]);
+  return text.replace(/\{(\d)}/g, (_, i) => values[i]);
 };
