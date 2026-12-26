@@ -5,6 +5,9 @@
 A Chrome extension for viewing JSON: highlighting, folding, search, path to any line, light and dark themes, English and Russian interface.
 It runs locally, sends nothing over the network and has no dependencies.
 
+This is a small independent project with no company behind it. It does not collect, send or save your data.
+You can read all the code here and install the extension from source.
+
 ## Install
 
 1. Clone the repository.
@@ -50,7 +53,11 @@ npm run build  # package for the Chrome Web Store: dist/json-viewer.zip
   To narrow it, edit `matches` in `manifest.json`.
 - `storage` keeps the language, theme and font size on this computer.
 
-Theme colors follow the open IntelliJ Platform schemes. This project is not affiliated with JetBrains.
+Theme colors follow the open IntelliJ Platform schemes. This project is not affiliated with JetBrains or any other company.
+
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md).
 
 ## License
 

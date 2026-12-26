@@ -1,0 +1,39 @@
+# Privacy Policy: Local JSON Viewer
+
+Last updated: December 26, 2026
+
+Local JSON Viewer is a small independent open source project. No company is behind it.
+
+[Русский](#политика-конфиденциальности-local-json-viewer)
+
+**Page content.** When you open a page, the extension checks its content type. On JSON and plain text pages it reads the text to see whether it is JSON and, if so, shows it in a readable form. This happens in your browser's memory. The content is not saved and is not sent anywhere.
+
+**Settings.** The extension stores your language, theme and font size in Chrome's local storage on your computer. Removing the extension deletes them.
+
+**Clipboard.** The extension writes to the clipboard only when you press a copy button. It never reads the clipboard.
+
+**What it does not do.** It makes no network requests, has no analytics or ads, loads no remote code, and does not sell or share data with anyone. The developer receives no data from it.
+
+**Limited Use.** The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+**Changes and questions.** Changes to this policy appear in this file and its history. Ask questions in [GitHub Issues](https://github.com/mr-shibaev/json-viewer/issues).
+
+---
+
+# Политика конфиденциальности: Local JSON Viewer
+
+Обновлено 26 декабря 2026 года
+
+Local JSON Viewer это маленький независимый проект с открытым кодом. За ним не стоит никакая компания.
+
+**Содержимое страниц.** Когда ты открываешь страницу, расширение проверяет её тип. На страницах с JSON и простым текстом оно читает текст, чтобы понять, JSON ли это, и показать его в удобном виде. Всё происходит в памяти браузера. Содержимое не сохраняется и никуда не отправляется.
+
+**Настройки.** Язык, тема и размер шрифта хранятся в локальном хранилище Chrome на твоём компьютере. При удалении расширения они удаляются.
+
+**Буфер обмена.** Расширение пишет в буфер, только когда ты нажимаешь кнопку копирования. Содержимое буфера оно не читает.
+
+**Чего расширение не делает.** Не обращается к сети, не содержит аналитики и рекламы, не загружает внешний код, не продаёт и не передаёт данные. Разработчик не получает от него никаких данных.
+
+**Ограниченное использование.** Использование информации, полученной через API Google, соответствует правилам Chrome Web Store о данных пользователей, включая требования Limited Use.
+
+**Изменения и вопросы.** Изменения видны в этом файле и его истории. Вопросы можно задать в [GitHub Issues](https://github.com/mr-shibaev/json-viewer/issues).
