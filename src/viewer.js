@@ -3,6 +3,20 @@ globalThis.JV = globalThis.JV || {};
 
 JV.MAX_CHARS = 5000; // longest value drawn in one row (copying is always full)
 
+// Cuts text into [piece, isMatch] pairs. query is in lower case.
+JV.splitMatches = (text, query) => {
+  const low = text.toLowerCase();
+  // An empty query would match forever. Lowercasing can change length for a few letters; then nothing is marked.
+  if (!query || low.length !== text.length) return [[text, false]];
+  const out = [];
+  let from = 0;
+  for (let at; (at = low.indexOf(query, from)) >= 0; from = at + query.length) {
+    out.push([text.slice(from, at), false], [text.slice(at, at + query.length), true]);
+  }
+  out.push([text.slice(from), false]);
+  return out;
+};
+
 // doc: a format object, described in json.js.
 JV.render = (doc, settings) => {
   const { lines } = doc;
@@ -131,15 +145,9 @@ JV.render = (doc, settings) => {
       target.rel = 'noopener noreferrer';
       span.append(target);
     }
-    const low = query && searchable(cls) ? txt.toLowerCase() : '';
-    let from = 0;
-    // Lowercasing can change length for a few letters; then skip marking.
-    if (low.length === txt.length) {
-      for (let at; (at = low.indexOf(query, from)) >= 0; from = at + query.length) {
-        target.append(txt.slice(from, at), el('mark', '', txt.slice(at, at + query.length)));
-      }
+    for (const [piece, match] of JV.splitMatches(txt, searchable(cls) ? query : '')) {
+      target.append(match ? el('mark', '', piece) : piece);
     }
-    target.append(txt.slice(from));
     return span;
   }
 
