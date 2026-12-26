@@ -1,0 +1,35 @@
+name: Release
+
+# Pushing a tag like v1.2.3 (make release) tests the code, packs the extension
+# and publishes a GitHub release with the archive for the Chrome Web Store.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check that the tag matches the version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./manifest.json').version")"
+      - run: npm ci
+      - run: make lint
+      - run: make test
+      - run: npx playwright install --with-deps chromium
+      - run: make e2e
+      - run: make build
+      - name: Publish the release
+        run: |
+          cp dist/json-viewer.zip "json-viewer-${GITHUB_REF_NAME#v}.zip"
+          gh release create "$GITHUB_REF_NAME" "json-viewer-${GITHUB_REF_NAME#v}.zip" --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

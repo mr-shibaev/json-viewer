@@ -1,0 +1,21 @@
+const js = require('@eslint/js');
+const globals = require('globals');
+
+module.exports = [
+  { ignores: ['dist/', 'test-results/', 'playwright-report/'] },
+  js.configs.recommended,
+  {
+    // The extension: plain scripts that share the JV object.
+    files: ['src/**/*.js', 'options/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, chrome: 'readonly', JV: 'readonly' } },
+  },
+  {
+    files: ['test/**/*.js', 'e2e/**/*.js', '*.config.js'],
+    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser, chrome: 'readonly' } },
+  },
+  {
+    // Playwright wants a fixture's first argument written as {} even when nothing is taken from it.
+    files: ['e2e/fixtures.js'],
+    rules: { 'no-empty-pattern': 'off' },
+  },
+];

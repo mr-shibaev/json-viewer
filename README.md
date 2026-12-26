@@ -3,7 +3,7 @@
 [Русский](README.ru.md)
 
 A Chrome extension for viewing JSON and XML: highlighting, folding, search, path to any line, light and dark themes, English and Russian interface.
-It runs locally, sends nothing over the network and has no dependencies.
+It runs locally and sends nothing over the network. The extension itself has no dependencies; the tools in `package.json` are only for tests.
 
 This is a small independent project with no company behind it. It does not collect, send or save your data.
 You can read all the code here and install the extension from source.
@@ -24,12 +24,20 @@ For local files, allow access to file URLs in the extension's details.
 | ↑ ↓ | Move between lines |
 | ← → | Collapse, expand |
 | Cmd+F / Ctrl+F | Search |
+| Enter, Cmd+G / Ctrl+G | Next match, with Shift the previous one |
+| Cmd+A, Cmd+C | Select and copy everything as shown |
 | Alt+click an arrow | Collapse a block with everything inside |
+
+Text selected with the mouse can be longer than the screen: it stays while you scroll and is copied in full.
+In a file with several JSON documents (JSON Lines) the path starts with the number of the document: `$[1].name`.
 
 ## XML
 
-The path is an XPath. SVG images and XHTML pages are left as they are.
-Chrome does not give extensions the DOCTYPE of an XML page, so it is not shown.
+The path is an XPath. An element of a default namespace (`xmlns="..."`) has no name XPath could use,
+so it is written as `*[local-name()='entry']`; such a path works in strict tools too.
+
+SVG images and XHTML pages are left as they are.
+Chrome does not give extensions the DOCTYPE of an XML page, or a declaration without an encoding, so they are not shown.
 
 ## Structure
 
@@ -45,15 +53,28 @@ Chrome does not give extensions the DOCTYPE of an XML page, so it is not shown.
 | `src/main.js` | Entry point, detects JSON and XML pages |
 | `options/` | Settings window |
 | `_locales/` | Name and description for Chrome |
+| `test/` | Unit tests, run by Node |
+| `e2e/` | Tests in a real Chromium with the extension loaded |
 
 ## Development
 
 ```sh
-make install  # once, only for the browser tests
-make test     # unit tests, need Node 22+
-make e2e      # tests in Chromium
+make install  # once: ESLint and Playwright with Chromium
+make check    # linter, unit tests and browser tests
 make build    # package for the Chrome Web Store: dist/json-viewer.zip
 ```
+
+`make` alone lists all commands. Unit tests need Node 22+.
+
+## Releases
+
+```sh
+make bump V=1.3.0  # writes the version to manifest.json and package.json
+git commit -am "Version 1.3.0" && git push
+make release       # tags the commit and pushes the tag
+```
+
+GitHub then runs the tests and publishes a release with the archive. Upload that archive to the Chrome Web Store.
 
 ## Permissions
 
