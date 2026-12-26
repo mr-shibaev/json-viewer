@@ -50,6 +50,13 @@ test('builds paths', () => {
   assert.equal(doc.path(doc.lines[open].end), '$.a.b', 'a closing line has the path of its block');
 });
 
+test('JSON Lines paths start with the number of the document', () => {
+  const doc = JV.json('{"a":1}\n{"a":{"b":2}}\n');
+  assert.equal(doc.path(lineWith(doc, '"a": 1')), '$[0].a');
+  assert.equal(doc.path(lineWith(doc, '"b"')), '$[1].a.b');
+  assert.equal(doc.path(doc.lines.length - 1), '$[1]');
+});
+
 test('copies values', () => {
   const doc = JV.json('{"s":"a\\n\\u0416","n":1.10,"big":12345678901234567890,"o":{"x":[1,2],"y":{}},"e":[]}');
   assert.equal(doc.value(lineWith(doc, '"s"')), 'a\nЖ');

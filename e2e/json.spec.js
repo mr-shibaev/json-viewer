@@ -69,11 +69,42 @@ test('copies the path, the value and the document', async ({ open, page, clipboa
   expect(all).toContain('12345678901234567890');
 });
 
-test('raw shows the original page', async ({ open, page }) => {
+test('raw shows the original page and comes back', async ({ open, page }) => {
   await open(SAMPLE);
+  await row(page, '"list"').locator('.arr').click();
   await button(page, 'Raw').click();
   await expect(page.locator('#jv')).toHaveCount(0);
   await expect(page.locator('body > pre')).toBeVisible();
+  await page.getByRole('button', { name: 'Formatted' }).click();
+  await expect(page.locator('body > pre')).toBeHidden();
+  await expect(page.locator('.row')).toHaveCount(9); // still collapsed
+});
+
+test('search can match case', async ({ open, page }) => {
+  await open(SAMPLE);
+  await page.locator('#jv input').fill('WEIRD');
+  await expect(page.locator('.dim')).toHaveText('1 of 1');
+  await page.locator('#jv').getByRole('button', { name: 'Match case' }).click();
+  await expect(page.locator('.dim')).toHaveText('No matches');
+  await page.locator('#jv input').fill('weird');
+  await expect(page.locator('.dim')).toHaveText('1 of 1');
+});
+
+test('Cmd+G goes to the next match', async ({ open, page }) => {
+  await open('["ab","ab","ab"]');
+  await page.locator('#jv input').fill('ab');
+  await expect(page.locator('.dim')).toHaveText('1 of 3');
+  await page.locator('#jv .view').focus();
+  await page.keyboard.press('ControlOrMeta+g');
+  await expect(page.locator('.dim')).toHaveText('2 of 3');
+  await page.keyboard.press('ControlOrMeta+Shift+g');
+  await expect(page.locator('.dim')).toHaveText('1 of 3');
+});
+
+test('JSON Lines paths start with the number of the document', async ({ open, page }) => {
+  await open('{"a":1}\n{"a":2}\n', 'text/plain');
+  await row(page, '"a": 2').click();
+  await expect(page.locator('.path')).toHaveText('$[1].a');
 });
 
 test('reports invalid JSON', async ({ page, serve }) => {

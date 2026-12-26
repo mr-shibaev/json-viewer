@@ -12,3 +12,8 @@ test('an empty query or text does not loop forever', () => {
 test('marks every match, ignoring case', () => {
   assert.deepEqual(JV.splitMatches('aBcab', 'ab'), [['', false], ['aB', true], ['c', false], ['ab', true], ['', false]]);
 });
+
+test('can match case', () => {
+  assert.deepEqual(JV.splitMatches('aBcab', 'ab', true), [['aBc', false], ['ab', true], ['', false]]);
+  assert.deepEqual(JV.splitMatches('aBcab', 'aB', true), [['', false], ['aB', true], ['cab', false]]);
+});

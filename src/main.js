@@ -17,7 +17,11 @@
   // It is missing when the page draws itself (XHTML, SVG) or has errors, which Chrome shows.
   function readXmlPage() {
     const source = document.getElementById('webkit-xml-viewer-source-xml');
-    return source && JV.xml(source, document.xmlEncoding, document.xmlStandalone);
+    if (!source) return null;
+    // The page does not tell whether a declaration without an encoding was there, so only one with it is shown.
+    const { xmlVersion, xmlEncoding, xmlStandalone } = document;
+    const declaration = xmlEncoding ? `<?xml version="${xmlVersion}" encoding="${xmlEncoding}"${xmlStandalone ? ' standalone="yes"' : ''}?>` : '';
+    return JV.xml(source, declaration);
   }
 
   function readText() {
@@ -34,8 +38,11 @@
     }
     // Chrome opens RSS and some other XML as plain text.
     if (!/^\s*<[?!\p{L}_]/u.test(text)) return null;
-    const xml = new DOMParser().parseFromString(text.trim(), 'application/xml');
-    return xml.querySelector('parsererror') ? null : JV.xml(xml, xml.xmlEncoding, xml.xmlStandalone);
+    const source = text.trim();
+    const xml = new DOMParser().parseFromString(source, 'application/xml');
+    if (xml.querySelector('parsererror')) return null;
+    const declaration = source.match(/^<\?xml\s[^?]*\?>/);
+    return JV.xml(xml, declaration ? declaration[0] : '');
   }
 
   async function showError(error) {

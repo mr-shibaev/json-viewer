@@ -61,6 +61,11 @@ html.jv body > :not(#jv) {
   background: var(--jv-hover);
 }
 
+#jv button[aria-pressed="true"] {
+  background: var(--jv-hover);
+  border-color: var(--jv-focus);
+}
+
 #jv button:focus-visible,
 #jv input:focus-visible {
   outline: 2px solid var(--jv-focus);
@@ -105,14 +110,15 @@ html.jv body > :not(#jv) {
 }
 
 #jv .rows {
-  position: absolute;
-  left: 0;
-  top: 0;
+  position: relative;
   min-width: 100%;
-  width: max-content;
 }
 
 #jv .row {
+  position: absolute;
+  left: 0;
+  min-width: 100%;
+  width: max-content;
   height: var(--jv-row);
   white-space: pre;
   display: flex;
@@ -218,6 +224,20 @@ html.jv body > :not(#jv) {
 
 #jv .row.hit mark {
   background: var(--jv-current-match);
+}
+
+#jv-back {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 2147483647;
+  font: 12px/18px -apple-system, "Segoe UI", sans-serif;
+  color: var(--jv-panel-text);
+  background: var(--jv-panel);
+  border: 1px solid var(--jv-control);
+  border-radius: 4px;
+  padding: 2px 9px;
+  cursor: pointer;
 }
 
 #jv-err {

@@ -10,7 +10,7 @@ Local JSON Viewer is a small independent open source project. No company is behi
 
 **Settings.** The extension stores your language, theme and font size in Chrome's local storage on your computer. Removing the extension deletes them.
 
-**Clipboard.** The extension writes to the clipboard only when you press a copy button. It never reads the clipboard.
+**Clipboard.** The extension writes to the clipboard only when you press a copy button or copy selected text. It never reads the clipboard.
 
 **What it does not do.** It makes no network requests, has no analytics or ads, loads no remote code, and does not sell or share data with anyone. The developer receives no data from it.
 
@@ -30,7 +30,7 @@ Local JSON Viewer это маленький независимый проект 
 
 **Настройки.** Язык, тема и размер шрифта хранятся в локальном хранилище Chrome на твоём компьютере. При удалении расширения они удаляются.
 
-**Буфер обмена.** Расширение пишет в буфер, только когда ты нажимаешь кнопку копирования. Содержимое буфера оно не читает.
+**Буфер обмена.** Расширение пишет в буфер, только когда ты нажимаешь кнопку копирования или копируешь выделенный текст. Содержимое буфера оно не читает.
 
 **Чего расширение не делает.** Не обращается к сети, не содержит аналитики и рекламы, не загружает внешний код, не продаёт и не передаёт данные. Разработчик не получает от него никаких данных.
 

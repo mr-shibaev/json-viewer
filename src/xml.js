@@ -74,26 +74,32 @@ globalThis.JV = globalThis.JV || {};
 
   // XPath step, with an index when there are siblings of the same kind.
   function step(node) {
-    const same = (n) => (isText(node) ? isText(n) && !(n.previousSibling && isText(n.previousSibling)) : n.nodeName === node.nodeName && n.nodeType === node.nodeType);
+    // XPath cannot name an element of a default namespace (xmlns="...") directly, so it is matched by local name.
+    const bare = node.nodeType === ELEMENT && node.namespaceURI && !node.prefix;
+    const same = (n) => {
+      if (isText(node)) return isText(n) && !(n.previousSibling && isText(n.previousSibling));
+      if (bare) return n.nodeType === ELEMENT && n.localName === node.localName;
+      return n.nodeName === node.nodeName && n.nodeType === node.nodeType;
+    };
     while (isText(node) && node.previousSibling && isText(node.previousSibling)) node = node.previousSibling; // one node in XPath
     let index = 1;
     for (let n = node.previousSibling; n; n = n.previousSibling) if (same(n)) index++;
     let more = index > 1;
     for (let n = node.nextSibling; n && !more; n = n.nextSibling) more = same(n);
     const name = isText(node) ? 'text()' : node.nodeType === COMMENT ? 'comment()'
-      : node.nodeType === INSTRUCTION ? `processing-instruction('${node.target}')` : node.nodeName;
+      : node.nodeType === INSTRUCTION ? `processing-instruction('${node.target}')`
+        : bare ? `*[local-name()='${node.localName}']` : node.nodeName;
     return '/' + name + (more ? '[' + index + ']' : '');
   }
 
   // container: a Document, or the element where Chrome keeps the source nodes.
-  // encoding: from the XML declaration, null if there is none.
+  // declaration: the <?xml ...?> line, or '' if there is none.
   // Returns the format object, or null when the file is too large.
-  JV.xml = (container, encoding, standalone) => {
+  JV.xml = (container, declaration) => {
     const nodes = [...container.childNodes];
     const lines = toLines(nodes);
     if (!lines) return null;
 
-    const declaration = encoding ? `<?xml version="1.0" encoding="${encoding}"${standalone ? ' standalone="yes"' : ''}?>` : '';
     if (declaration) {
       for (const l of lines) {
         if (l.p >= 0) l.p++;

@@ -22,7 +22,7 @@ test('copies an XPath, a value and the exact source', async ({ open, page, clipb
   await open(SAMPLE, 'text/xml');
   await row(page, 'CDATA').click();
   await button(page, 'Copy path').click();
-  expect(await clipboard()).toBe('/library/book[2]/raw');
+  expect(await clipboard()).toBe("/*[local-name()='library']/*[local-name()='book'][2]/*[local-name()='raw']");
   await button(page, 'Copy value').click();
   expect(await clipboard()).toBe('<b>x</b>');
   // Formatting would add spaces inside <text>, so the source is copied as it is.
@@ -39,4 +39,45 @@ test('formats XML when that does not change the text', async ({ open, page, clip
 test('opens RSS, which Chrome shows as plain text', async ({ open, page }) => {
   await open('<?xml version="1.0"?><rss><channel><title>News</title></channel></rss>', 'application/rss+xml');
   await expect(row(page, 'News')).toContainText('<title>News</title>');
+});
+
+test('shows comments, instructions and mixed content', async ({ open, page }) => {
+  await open('<?xml version="1.0" encoding="UTF-8"?><!-- note --><?style soft?><r><p>Hello <b>big</b> world</p></r>', 'application/xml');
+  await expect(page.locator('.row').first()).toContainText('<?xml version="1.0" encoding="UTF-8"?>');
+  await expect(row(page, 'note')).toContainText('<!-- note -->');
+  await row(page, '<?style').click();
+  await expect(page.locator('.path')).toHaveText("/processing-instruction('style')");
+  await row(page, 'world').click();
+  await expect(page.locator('.path')).toHaveText('/r/p/text()[2]');
+});
+
+test('the path works for a default namespace', async ({ open, page }) => {
+  const atom = '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:m="urn:m"><entry><title>A</title></entry><entry><title>B</title><m:tag>x</m:tag></entry></feed>';
+  await open(atom, 'application/xml');
+  await row(page, '>B<').click();
+  const path = await page.locator('.path').innerText();
+  expect(path).toBe("/*[local-name()='feed']/*[local-name()='entry'][2]/*[local-name()='title']");
+  const found = await page.evaluate(([source, xpath]) => {
+    const xml = new DOMParser().parseFromString(source, 'application/xml');
+    return xml.evaluate(xpath, xml, null, XPathResult.STRING_TYPE, null).stringValue;
+  }, [atom, path]);
+  expect(found).toBe('B');
+  await row(page, 'm:tag').click();
+  await expect(page.locator('.path')).toHaveText("/*[local-name()='feed']/*[local-name()='entry'][2]/m:tag");
+});
+
+test('keeps a declaration without an encoding when the source is known', async ({ open, page, clipboard }) => {
+  await open('<?xml version="1.0"?>\n<rss><channel><title>News</title></channel></rss>', 'application/rss+xml');
+  await expect(page.locator('.row').first()).toContainText('<?xml version="1.0"?>');
+  await button(page, 'Copy all').click();
+  expect(await clipboard()).toMatch(/^<\?xml version="1.0"\?>\n<rss>/);
+});
+
+test('raw shows Chrome\'s own XML tree and comes back', async ({ open, page }) => {
+  await open('<r><a>1</a></r>', 'text/xml');
+  await button(page, 'Raw').click();
+  await expect(page.locator('#jv')).toHaveCount(0);
+  await expect(page.getByText('This XML file does not appear to have any style information')).toBeVisible();
+  await page.getByRole('button', { name: 'Formatted' }).click();
+  await expect(row(page, '<a>')).toContainText('<a>1</a>');
 });

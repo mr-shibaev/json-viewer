@@ -3,14 +3,14 @@ globalThis.JV = globalThis.JV || {};
 
 JV.MAX_CHARS = 5000; // longest value drawn in one row (copying is always full)
 
-// Cuts text into [piece, isMatch] pairs. query is in lower case.
-JV.splitMatches = (text, query) => {
-  const low = text.toLowerCase();
+// Cuts text into [piece, isMatch] pairs. Without matchCase the query is in lower case.
+JV.splitMatches = (text, query, matchCase) => {
+  const hay = matchCase ? text : text.toLowerCase();
   // An empty query would match forever. Lowercasing can change length for a few letters; then nothing is marked.
-  if (!query || low.length !== text.length) return [[text, false]];
+  if (!query || hay.length !== text.length) return [[text, false]];
   const out = [];
   let from = 0;
-  for (let at; (at = low.indexOf(query, from)) >= 0; from = at + query.length) {
+  for (let at; (at = hay.indexOf(query, from)) >= 0; from = at + query.length) {
     out.push([text.slice(from, at), false], [text.slice(at, at + query.length), true]);
   }
   out.push([text.slice(from), false]);
@@ -48,34 +48,44 @@ JV.render = (doc, settings) => {
   let cur = 0;
   let query = '';
   let hits = [];
+  let matchCase = false;
   let hit = -1;
   let shownPath = -1;
+  let allSelected = false; // Cmd+A was pressed: the whole document, not only the rows on screen
+  let paint = 0; // grows when every row has to be drawn again
+  let widest = 0;
+  const drawn = new Map(); // line number -> { row, f, paint }
 
   const root = el('div'); root.id = 'jv';
   const top = el('div', 'bar top');
   const view = el('div', 'view'); view.tabIndex = 0;
-  const spacer = el('div');
   const rows = el('div', 'rows');
   const bottom = el('div', 'bar bottom');
   const path = el('span', 'path');
   const search = el('input'); search.type = 'text'; search.spellcheck = false;
   const count = el('span', 'dim');
 
+  const caseButton = button('matchCase', toggleCase, 'Aa');
+  caseButton.setAttribute('aria-pressed', 'false');
+
   top.append(
     button('expandAll', () => foldAll(false)),
     button('collapseAll', () => foldAll(true)),
-    el('span', 'gap'), count, search,
+    el('span', 'gap'), count, search, caseButton,
     button('previous', () => go(-1), '↑'),
     button('next', () => go(1), '↓'),
     button('copyAll', (e) => copy(doc.all(), e.target)),
     button('raw', showRaw),
   );
+  // Shown over the original page to come back from it.
+  const back = button('formatted', showFormatted);
+  back.id = 'jv-back';
   bottom.append(
     path,
     button('copyPath', (e) => copy(doc.path(cur), e.target)),
     button('copyValue', (e) => copy(doc.value(cur), e.target)),
   );
-  view.append(spacer, rows);
+  view.append(rows);
   root.append(top, view, bottom);
   document.body.append(root);
 
@@ -105,10 +115,21 @@ JV.render = (doc, settings) => {
   const digits = String(lines.length).length;
 
   function showRaw() {
+    lastTop = view.scrollTop;
     root.remove();
     document.documentElement.classList.remove('jv');
-    document.documentElement.removeAttribute('style');
-    document.removeEventListener('keydown', onFind, true);
+    document.documentElement.style.colorScheme = '';
+    document.body.append(back);
+  }
+
+  function showFormatted() {
+    back.remove();
+    document.documentElement.classList.add('jv');
+    applySettings(settings);
+    document.body.append(root);
+    view.scrollTop = lastTop;
+    draw();
+    view.focus();
   }
 
   function refresh() {
@@ -117,7 +138,7 @@ JV.render = (doc, settings) => {
       visible.push(i);
       if (lines[i].f) i = lines[i].end;
     }
-    spacer.style.height = visible.length * ROW + 'px';
+    rows.style.height = visible.length * ROW + 'px';
     draw();
   }
 
@@ -145,7 +166,7 @@ JV.render = (doc, settings) => {
       target.rel = 'noopener noreferrer';
       span.append(target);
     }
-    for (const [piece, match] of JV.splitMatches(txt, searchable(cls) ? query : '')) {
+    for (const [piece, match] of JV.splitMatches(txt, searchable(cls) ? query : '', matchCase)) {
       target.append(match ? el('mark', '', piece) : piece);
     }
     return span;
@@ -153,7 +174,7 @@ JV.render = (doc, settings) => {
 
   function drawRow(i) {
     const l = lines[i];
-    const row = el('div', 'row' + (i === cur ? ' cur' : '') + (hit >= 0 && hits[hit] === i ? ' hit' : ''));
+    const row = el('div', 'row');
     row.dataset.i = i;
     const gut = el('span', 'gut');
     gut.append(el('span', '', String(i + 1).padStart(digits)));
@@ -164,16 +185,55 @@ JV.render = (doc, settings) => {
     return row;
   }
 
+  const rowOf = (node) => {
+    const row = node && (node.nodeType === 1 ? node : node.parentElement)?.closest('.row');
+    return row && row.parentNode === rows ? row : null;
+  };
+
+  // Only the rows near the screen exist. Rows that are still needed are kept as they are,
+  // because replacing a row would drop the text selection in it.
   function draw() {
     const first = Math.max(0, Math.floor(view.scrollTop / ROW) - 10);
     const last = Math.min(visible.length, first + Math.ceil(view.clientHeight / ROW) + 20);
-    const out = [];
-    for (let p = first; p < last; p++) out.push(drawRow(visible[p]));
-    rows.style.top = first * ROW + 'px';
-    rows.replaceChildren(...out);
+    const wanted = new Map(); // line number -> position on screen
+    for (let p = first; p < last; p++) wanted.set(visible[p], p);
+    // The rows where a selection starts and ends stay even when scrolled away.
+    const selection = getSelection();
+    for (const node of [selection.anchorNode, selection.focusNode]) {
+      const row = rowOf(node);
+      if (!row) continue;
+      const i = +row.dataset.i;
+      const p = posOf(i);
+      if (visible[p] === i) wanted.set(i, p);
+    }
+
+    for (const [i, rec] of drawn) {
+      if (wanted.has(i) && rec.f === lines[i].f && rec.paint === paint) continue;
+      rec.row.remove();
+      drawn.delete(i);
+    }
+    const fresh = [];
+    let next = rows.firstChild;
+    for (const i of [...wanted.keys()].sort((a, b) => a - b)) {
+      let rec = drawn.get(i);
+      if (!rec) {
+        rec = { row: drawRow(i), f: lines[i].f, paint };
+        drawn.set(i, rec);
+        fresh.push(rec.row);
+      }
+      if (rec.row === next) next = next.nextSibling; else rows.insertBefore(rec.row, next);
+      rec.row.style.top = wanted.get(i) * ROW + 'px';
+      rec.row.classList.toggle('cur', i === cur);
+      rec.row.classList.toggle('hit', hit >= 0 && hits[hit] === i);
+    }
     // Keep the widest width seen, so sideways scroll does not jump.
-    const w = rows.scrollWidth;
-    if (w > (parseFloat(rows.style.minWidth) || 0) && w > view.clientWidth) rows.style.minWidth = w + 'px';
+    let width = 0;
+    for (const row of fresh) width = Math.max(width, row.offsetWidth);
+    if (width > widest) {
+      widest = width;
+      rows.style.width = width + 'px';
+    }
+    if (allSelected) selection.selectAllChildren(rows);
     if (shownPath !== cur) {
       shownPath = cur;
       path.textContent = path.title = doc.path(cur);
@@ -242,13 +302,21 @@ JV.render = (doc, settings) => {
     setTimeout(label, 1200);
   }
 
+  function toggleCase() {
+    matchCase = !matchCase;
+    caseButton.setAttribute('aria-pressed', matchCase);
+    find();
+  }
+
   function find() {
-    query = search.value.toLowerCase();
+    const fold = (s) => (matchCase ? s : s.toLowerCase());
+    query = fold(search.value);
     hits = [];
     hit = -1;
+    paint++;
     if (query) {
       lines.forEach((l, i) => {
-        if (l.t !== 'c' && doc.parts(l, false).some(([cls, txt]) => searchable(cls) && txt.toLowerCase().includes(query))) hits.push(i);
+        if (l.t !== 'c' && doc.parts(l, false).some(([cls, txt]) => searchable(cls) && fold(txt).includes(query))) hits.push(i);
       });
     }
     if (hits.length) go(1); else { showCount(); draw(); }
@@ -275,14 +343,66 @@ JV.render = (doc, settings) => {
     } else if (e.key === 'Escape') { clearTimeout(timer); timer = 0; search.value = ''; find(); view.focus(); }
   });
 
+  search.addEventListener('focus', () => { allSelected = false; });
+
   // Rows are drawn on demand, so the browser's own search would miss most of them.
-  function onFind(e) {
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyF') { e.preventDefault(); search.focus(); search.select(); }
+  function onShortcut(e) {
+    if (!root.isConnected || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+    if (e.code === 'KeyF' && !e.shiftKey) { e.preventDefault(); search.focus(); search.select(); }
+    else if (e.code === 'KeyG') { e.preventDefault(); go(e.shiftKey ? -1 : 1); }
   }
-  document.addEventListener('keydown', onFind, true);
+  document.addEventListener('keydown', onShortcut, true);
+
+  // The text of a line as it is shown, without the limit on long values.
+  const textOf = (i) => '  '.repeat(lines[i].d) + doc.parts(lines[i], lines[i].f).map((p) => p[1]).join('');
+
+  // What Cmd+C should copy, or null to leave it to the browser.
+  // The browser only knows the rows that exist, so a long selection is put together from the lines.
+  function selectedText() {
+    const selection = getSelection();
+    const range = selection.rangeCount ? selection.getRangeAt(0) : null;
+    // After Cmd+A the selection covers the rows as a whole, even if a click on a button has ended that mode.
+    if (allSelected || (range && range.startContainer === rows && range.endContainer === rows && !range.collapsed)) {
+      return visible.map(textOf).join('\n');
+    }
+    if (!range || selection.isCollapsed) return null;
+    const a = rowOf(range.startContainer);
+    const b = rowOf(range.endContainer);
+    if (!a || !b || a === b) return null;
+    // Number of characters of the row's text before the point.
+    const before = (row, node, offset) => {
+      const code = row.lastChild;
+      if (node === row) return offset >= row.childNodes.length ? code.textContent.length : 0;
+      if (!code.contains(node)) return 0;
+      const r = document.createRange();
+      r.setStart(code, 0);
+      r.setEnd(node, offset);
+      return r.toString().length;
+    };
+    const out = [a.lastChild.textContent.slice(before(a, range.startContainer, range.startOffset))];
+    for (let p = posOf(+a.dataset.i) + 1; p < posOf(+b.dataset.i); p++) out.push(textOf(visible[p]));
+    out.push(b.lastChild.textContent.slice(0, before(b, range.endContainer, range.endOffset)));
+    return out.join('\n');
+  }
+
+  document.addEventListener('copy', (e) => {
+    if (!root.isConnected || document.activeElement === search) return;
+    const text = selectedText();
+    if (text === null) return;
+    e.clipboardData.setData('text/plain', text);
+    e.preventDefault();
+  });
+  root.addEventListener('mousedown', () => { allSelected = false; });
 
   view.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === 'KeyA') {
+      e.preventDefault();
+      allSelected = true;
+      getSelection().selectAllChildren(rows);
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') { allSelected = false; getSelection().removeAllRanges(); return; }
     const l = lines[cur];
     const pos = posOf(cur);
     if (e.key === 'ArrowDown') cur = visible[Math.min(pos + 1, visible.length - 1)];
@@ -313,14 +433,21 @@ JV.render = (doc, settings) => {
   });
   addEventListener('resize', draw);
 
-  // Repaint in place when the theme or font size changes.
+  // Repaint in place when the settings change.
   JV.settings.watch((next) => {
-    if (!root.isConnected) return;
+    settings = next;
+    if (!root.isConnected) { // the original page is shown
+      JV.language = next.language;
+      label();
+      return;
+    }
     const top = view.scrollTop / ROW;
     applySettings(next);
     label();
-    rows.style.minWidth = '';
-    spacer.style.height = visible.length * ROW + 'px';
+    paint++;
+    widest = 0;
+    rows.style.width = '';
+    rows.style.height = visible.length * ROW + 'px';
     view.scrollTop = top * ROW;
     draw();
   });

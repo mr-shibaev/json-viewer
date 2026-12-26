@@ -104,9 +104,13 @@ JV.link = (text) => (text.length < 2000 && /^https?:\/\/\S+$/.test(text) ? text 
       return out;
     }
 
+    // JSON Lines holds several documents, so there the path starts with the number of the document.
+    const many = lines.some((l) => l.p < 0 && l.i > 0);
+
     function path(i) {
       const parts = [];
-      for (let l = lines[i]; l.p >= 0; l = lines[l.p]) {
+      let l = lines[i];
+      for (; l.p >= 0; l = lines[l.p]) {
         const own = l.t === 'c' ? lines[l.open] : l;
         if (own.k === null) parts.push('[' + l.i + ']');
         else {
@@ -114,7 +118,7 @@ JV.link = (text) => (text.length < 2000 && /^https?:\/\/\S+$/.test(text) ? text 
           parts.push(/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(k) ? '.' + k : '[' + JSON.stringify(k) + ']');
         }
       }
-      return '$' + parts.reverse().join('');
+      return '$' + (many ? '[' + l.i + ']' : '') + parts.reverse().join('');
     }
 
     function pretty(a, b) {

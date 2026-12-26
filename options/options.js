@@ -22,7 +22,9 @@ function apply(settings) {
   document.documentElement.lang = settings.language;
   document.title = JV.t('settings');
   for (const el of document.querySelectorAll('[data-text]')) el.textContent = JV.t(el.dataset.text);
-  for (const o of theme.options) o.text = JV.t(o.value === 'auto' ? 'themeAuto' : JV.themes[o.value].label);
+  for (const o of theme.options) {
+    o.text = o.value === 'auto' ? JV.t('themeAuto') : JV.t(JV.themes[o.value].label);
+  }
   document.getElementById('sample').setAttribute('aria-label', JV.t('sample'));
 }
 
