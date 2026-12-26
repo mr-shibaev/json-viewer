@@ -1,0 +1,57 @@
+# Local JSON Viewer
+
+[Русский](README.ru.md)
+
+A Chrome extension for viewing JSON: highlighting, folding, search, path to any line, light and dark themes, English and Russian interface.
+It runs locally, sends nothing over the network and has no dependencies.
+
+## Install
+
+1. Clone the repository.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Click "Load unpacked" and pick the repository folder.
+
+Click the extension icon to change the language, theme and font size.
+For local files, allow access to file URLs in the extension's details.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| ↑ ↓ | Move between lines |
+| ← → | Collapse, expand |
+| Cmd+F / Ctrl+F | Search |
+| Alt+click an arrow | Collapse a block with everything inside |
+
+## Structure
+
+| File | Contents |
+| --- | --- |
+| `src/i18n.js` | Interface texts in both languages |
+| `src/themes.js` | Themes. To add one, copy a block and change the colors |
+| `src/settings.js` | Storing and applying settings |
+| `src/parser.js` | JSON to lines, no DOM |
+| `src/viewer.js` | Drawing, folding, search, copying |
+| `src/styles.js` | Styles |
+| `src/main.js` | Entry point, detects JSON pages |
+| `options/` | Settings window |
+| `_locales/` | Name and description for Chrome |
+
+## Development
+
+```sh
+npm test       # needs Node 20+
+npm run build  # package for the Chrome Web Store: dist/json-viewer.zip
+```
+
+## Permissions
+
+- Access to all sites lets it recognize JSON at any address. On other pages the script exits at once.
+  To narrow it, edit `matches` in `manifest.json`.
+- `storage` keeps the language, theme and font size on this computer.
+
+Theme colors follow the open IntelliJ Platform schemes. This project is not affiliated with JetBrains.
+
+## License
+
+[MIT](LICENSE)

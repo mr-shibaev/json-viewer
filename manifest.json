@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "version": "1.1.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage"],
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "__MSG_settings__", "default_popup": "options/options.html" },
+  "options_ui": { "page": "options/options.html", "open_in_tab": false },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/i18n.js", "src/themes.js", "src/settings.js", "src/parser.js", "src/styles.js", "src/viewer.js", "src/main.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

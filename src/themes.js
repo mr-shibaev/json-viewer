@@ -1,0 +1,66 @@
+// Themes. To add one, copy a block, change the id, label and colors.
+// It then shows up in the settings by itself. The label is a key from i18n.js
+// or just the name to show.
+// Color values follow the open IntelliJ Platform schemes (expUI Dark and Light).
+globalThis.JV = globalThis.JV || {};
+
+JV.themes = {
+  dark: {
+    label: 'themeDark',
+    scheme: 'dark',
+    colors: {
+      background: '#1e1f22',
+      text: '#bcbec4',
+      key: '#c77dbb',
+      string: '#6aab73',
+      number: '#2aacb8',
+      keyword: '#cf8e6d',
+      currentLine: '#26282e',
+      lineNumber: '#4b5059',
+      currentLineNumber: '#a1a3ab',
+      foldText: '#868991',
+      foldBackground: '#393b40',
+      hint: '#868a91',
+      match: '#114957',
+      currentMatch: '#2d6b7d',
+      matchText: 'inherit',
+      panel: '#2b2d30',
+      panelText: '#dfe1e5',
+      panelHint: '#9da0a8',
+      panelLine: '#1e1f22',
+      field: '#2b2d30',
+      control: '#4e5157',
+      hover: '#393b40',
+      focus: '#3574f0',
+    },
+  },
+  light: {
+    label: 'themeLight',
+    scheme: 'light',
+    colors: {
+      background: '#ffffff',
+      text: '#080808',
+      key: '#871094',
+      string: '#067d17',
+      number: '#1750eb',
+      keyword: '#0033b3',
+      currentLine: '#f5f8fe',
+      lineNumber: '#aeb3c2',
+      currentLineNumber: '#767a8a',
+      foldText: '#414d41',
+      foldBackground: '#e9f5e6',
+      hint: '#6c707e',
+      match: '#fcd47e',
+      currentMatch: '#f5a742',
+      matchText: '#000000',
+      panel: '#f7f8fa',
+      panelText: '#000000',
+      panelHint: '#6c707e',
+      panelLine: '#ebecf0',
+      field: '#ffffff',
+      control: '#c9ccd6',
+      hover: '#edf3ff',
+      focus: '#3574f0',
+    },
+  },
+};

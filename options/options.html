@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>JSON Viewer settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <label><span data-text="language"></span> <select id="language"></select></label>
+    <label><span data-text="theme"></span> <select id="theme"></select></label>
+    <label><span data-text="fontSize"></span> <input id="fontSize" type="number" min="10" max="24"></label>
+    <pre id="sample"></pre>
+  </main>
+  <script src="../src/i18n.js"></script>
+  <script src="../src/themes.js"></script>
+  <script src="../src/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

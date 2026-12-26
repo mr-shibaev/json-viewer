@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Local JSON Viewer" },
+  "description": { "message": "View JSON with highlighting, folding, search and themes. No network access, no data collection." },
+  "settings": { "message": "JSON Viewer settings" }
+}

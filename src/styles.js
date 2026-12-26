@@ -1,0 +1,222 @@
+// Styles of the viewer page. Colors come from themes.js through CSS variables.
+// Kept in JS because a CSS file in the manifest would be added to every page.
+globalThis.JV = globalThis.JV || {};
+
+JV.css = `
+html.jv,
+html.jv body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--jv-background);
+}
+
+html.jv body > :not(#jv) {
+  display: none !important;
+}
+
+#jv {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--jv-background);
+  color: var(--jv-text);
+  font: var(--jv-font-size)/var(--jv-row) "JetBrains Mono", Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+}
+
+#jv .bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--jv-panel);
+  flex: none;
+  font: 12px/18px -apple-system, "Segoe UI", sans-serif;
+  color: var(--jv-panel-text);
+}
+
+#jv .top {
+  border-bottom: 1px solid var(--jv-panel-line);
+}
+
+#jv .bottom {
+  border-top: 1px solid var(--jv-panel-line);
+}
+
+#jv button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--jv-control);
+  border-radius: 4px;
+  padding: 2px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#jv button:hover {
+  background: var(--jv-hover);
+}
+
+#jv button:focus-visible,
+#jv input:focus-visible {
+  outline: 2px solid var(--jv-focus);
+  outline-offset: 0;
+}
+
+#jv input {
+  font: inherit;
+  color: inherit;
+  background: var(--jv-field);
+  border: 1px solid var(--jv-control);
+  border-radius: 4px;
+  padding: 2px 8px;
+  width: 220px;
+  min-width: 80px;
+}
+
+#jv .gap {
+  flex: 1;
+}
+
+#jv .dim {
+  color: var(--jv-panel-hint);
+  white-space: nowrap;
+}
+
+#jv .path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+  user-select: text;
+}
+
+#jv .view {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  outline: none;
+}
+
+#jv .rows {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 100%;
+  width: max-content;
+}
+
+#jv .row {
+  height: var(--jv-row);
+  white-space: pre;
+  display: flex;
+}
+
+#jv .row.cur,
+#jv .row.cur .gut {
+  background: var(--jv-current-line);
+}
+
+#jv .gut {
+  position: sticky;
+  left: 0;
+  flex: none;
+  background: var(--jv-background);
+  color: var(--jv-line-number);
+  text-align: right;
+  user-select: none;
+  padding-left: 10px;
+  z-index: 1;
+}
+
+#jv .row.cur .gut {
+  color: var(--jv-current-line-number);
+}
+
+#jv .arr {
+  display: inline-block;
+  width: 22px;
+  text-align: center;
+  color: var(--jv-hint);
+  font-size: 10px;
+  vertical-align: top;
+}
+
+#jv .arr.on {
+  cursor: pointer;
+}
+
+#jv .arr.on:hover {
+  color: var(--jv-text);
+}
+
+#jv .code {
+  padding-right: 30px;
+}
+
+#jv .k {
+  color: var(--jv-key);
+}
+
+#jv .s {
+  color: var(--jv-string);
+}
+
+#jv .n {
+  color: var(--jv-number);
+}
+
+#jv .w {
+  color: var(--jv-keyword);
+}
+
+#jv .fold {
+  color: var(--jv-fold-text);
+  background: var(--jv-fold-background);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#jv .cnt {
+  color: var(--jv-hint);
+  font-style: italic;
+}
+
+#jv a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#jv mark {
+  background: var(--jv-match);
+  color: var(--jv-match-text);
+}
+
+#jv .row.hit mark {
+  background: var(--jv-current-match);
+}
+
+#jv-err {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  background: #5e3838;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font: 13px/18px -apple-system, "Segoe UI", sans-serif;
+}
+`;
+
+JV.addStyles = () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(JV.css);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+};
