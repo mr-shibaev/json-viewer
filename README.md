@@ -25,8 +25,10 @@ For local files, allow access to file URLs in the extension's details.
 | ← → | Collapse, expand |
 | Cmd+F / Ctrl+F | Search |
 | Enter, Cmd+G / Ctrl+G | Next match, with Shift the previous one |
-| Cmd+A, Cmd+C | Select and copy everything as shown |
-| Alt+click an arrow | Collapse a block with everything inside |
+| Cmd+A, Cmd+C / Ctrl+A, Ctrl+C | Select and copy everything as shown |
+| Option+click / Alt+click an arrow | Collapse a block with everything inside |
+
+The first key in a pair is for Mac, the second for Windows and Linux.
 
 Text selected with the mouse can be longer than the screen: it stays while you scroll and is copied in full.
 In a file with several JSON documents (JSON Lines) the path starts with the number of the document: `$[1].name`.
