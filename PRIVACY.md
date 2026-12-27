@@ -1,8 +1,8 @@
-# Privacy Policy: Local JSON Viewer
+# Privacy Policy: Fast JSON & XML Viewer
 
 Last updated: December 26, 2026
 
-Local JSON Viewer is a small independent open source project. No company is behind it.
+Fast JSON & XML Viewer is a small independent open source project. No company is behind it.
 
 [Русский](#политика-конфиденциальности-local-json-viewer)
 
@@ -20,11 +20,11 @@ Local JSON Viewer is a small independent open source project. No company is behi
 
 ---
 
-# Политика конфиденциальности: Local JSON Viewer
+# Политика конфиденциальности: Fast JSON & XML Viewer
 
 Обновлено 26 декабря 2026 года
 
-Local JSON Viewer это маленький независимый проект с открытым кодом. За ним не стоит никакая компания.
+Fast JSON & XML Viewer это маленький независимый проект с открытым кодом. За ним не стоит никакая компания.
 
 **Содержимое страниц.** Когда ты открываешь страницу, расширение проверяет её тип. На страницах с JSON, XML и простым текстом оно читает текст, чтобы понять, JSON или XML ли это, и показать его в удобном виде. Всё происходит в памяти браузера. Содержимое не сохраняется и никуда не отправляется.
 

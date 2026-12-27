@@ -1,5 +1,5 @@
 {
-  "name": { "message": "Local JSON Viewer" },
+  "name": { "message": "Fast JSON & XML Viewer" },
   "description": { "message": "View JSON and XML with highlighting, folding, search and themes. Works locally and sends nothing anywhere." },
   "settings": { "message": "JSON Viewer settings" }
 }

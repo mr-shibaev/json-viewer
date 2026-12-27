@@ -1,7 +1,7 @@
 ZIP := dist/json-viewer.zip
 VERSION := $(shell node -p "require('./manifest.json').version")
 
-.PHONY: help install lint test e2e check bench build bump release clean
+.PHONY: help install lint test e2e check bench images build bump release clean
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z0-9]+:.*## / {printf "make %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -25,10 +25,13 @@ bench: ## Measure speed: the JSON code in Node, then the viewer in Chromium
 	node --expose-gc bench/format.js
 	npx playwright test -c bench
 
+images: ## Draw the icons, the promo tile and the screenshots in static/
+	npx playwright test -c static
+
 build: ## Pack the extension for the Chrome Web Store
 	mkdir -p $(dir $(ZIP))
 	rm -f $(ZIP)
-	zip -rqX $(ZIP) manifest.json _locales src options icons -x icons/icon.svg '*.DS_Store'
+	zip -rqX $(ZIP) manifest.json _locales src options static/icons -x static/icons/icon.svg '*.DS_Store'
 	@echo $(ZIP)
 
 bump: ## Set a new version: make bump V=1.2.3

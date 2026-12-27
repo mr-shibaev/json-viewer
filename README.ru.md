@@ -1,4 +1,4 @@
-# Local JSON Viewer
+# Fast JSON & XML Viewer
 
 [English](README.md)
 
@@ -56,6 +56,7 @@ Chrome не отдаёт расширениям DOCTYPE страницы с XML 
 | `test/` | Юнит-тесты, запускаются в Node |
 | `e2e/` | Тесты в настоящем Chromium с загруженным расширением |
 | `bench/` | Замеры скорости на больших документах, в Node и в Chromium |
+| `static/` | Иконки, а также скриншоты и промо-картинка для Chrome Web Store |
 
 ## Разработка
 
@@ -63,6 +64,7 @@ Chrome не отдаёт расширениям DOCTYPE страницы с XML 
 make install  # один раз: ESLint и Playwright с Chromium
 make check    # линтер, юнит-тесты и тесты в браузере
 make bench    # скорость на больших документах, чтобы сравнить до и после изменения
+make images   # заново нарисовать иконки из static/icons/icon.svg, промо-картинку и скриншоты
 make build    # архив для Chrome Web Store: dist/json-viewer.zip
 ```
 

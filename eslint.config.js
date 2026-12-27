@@ -10,7 +10,7 @@ module.exports = [
     languageOptions: { sourceType: 'script', globals: { ...globals.browser, chrome: 'readonly', JV: 'readonly' } },
   },
   {
-    files: ['test/**/*.js', 'e2e/**/*.js', 'bench/**/*.js', '*.config.js'],
+    files: ['test/**/*.js', 'e2e/**/*.js', 'bench/**/*.js', 'static/**/*.js','*.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser, chrome: 'readonly' } },
   },
   {

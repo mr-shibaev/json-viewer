@@ -7,7 +7,7 @@
   "homepage_url": "https://github.com/mr-shibaev/json-viewer",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "icons": { "16": "static/icons/16.png", "48": "static/icons/48.png", "128": "static/icons/128.png" },
   "action": { "default_title": "__MSG_settings__", "default_popup": "options/options.html" },
   "options_ui": { "page": "options/options.html", "open_in_tab": false },
   "content_scripts": [
