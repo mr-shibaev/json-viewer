@@ -12,7 +12,7 @@
 //   value(i)       text for "Copy value"
 //   all()          text for "Copy all"
 //   raw()          optional: gets the original page ready to be shown
-//   error          optional: why the text could not be read, shown above the lines
+//   error          optional: [name of the format, why the text could not be read], shown above the lines
 //   errorLine      with error: the line to start at
 globalThis.JV = globalThis.JV || {};
 

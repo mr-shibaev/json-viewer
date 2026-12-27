@@ -34,7 +34,7 @@
   } else start();
 
   async function start() {
-    const doc = isXml ? readXmlPage() : readText();
+    const doc = isXml ? readXmlPage() || await readBrokenXml() : readText();
     // Hidden for the wait: otherwise Chrome uses the pause to lay out the whole
     // original page, which takes seconds for a big one, and the viewer hides it anyway.
     if (doc) document.body.hidden = true;
@@ -46,7 +46,7 @@
   }
 
   // Chrome replaces an XML page with its own tree and keeps the parsed source in this element.
-  // It is missing when the page draws itself (XHTML, SVG) or has errors, which Chrome shows.
+  // It is missing when the page draws itself (XHTML, SVG) or has errors.
   function readXmlPage() {
     const source = document.getElementById('webkit-xml-viewer-source-xml');
     if (!source) return null;
@@ -68,6 +68,47 @@
     return doc;
   }
 
+  // A text that could not be read, as plain lines under the error. format: 'JSON' or 'XML'.
+  function plain(text, format, message) {
+    const rows = text.split('\n');
+    if (rows.length > JV.MAX_LINES) return null;
+    const zeros = new Int32Array(rows.length);
+    return {
+      kind: zeros, depth: zeros, parent: zeros.map(() => -1), pair: zeros,
+      parts: (i) => [['txt', rows[i]]],
+      path: () => '',
+      value: (i) => rows[i],
+      all: () => text,
+      error: [format, message],
+      // ponytail: Chrome names the place in most messages, "... line 3 ..."; without it the first line is taken.
+      errorLine: Math.min((/line (\d+)/.exec(message)?.[1] ?? 1) - 1, rows.length - 1),
+    };
+  }
+
+  // A page with broken XML: Chrome shows the error and the part before it, and does not keep the text.
+  // So the text is asked for again at the same address, from the cache of the browser when it is there.
+  async function readBrokenXml() {
+    const xhtml = 'http://www.w3.org/1999/xhtml';
+    const error = document.getElementsByTagNameNS(xhtml, 'parsererror')[0];
+    if (!error) return null;
+    let text;
+    try {
+      const response = await fetch(location.href, { cache: 'force-cache' });
+      if (!response.ok) return null;
+      text = new TextDecoder(document.characterSet).decode(await response.arrayBuffer());
+    } catch { return null; } // a local file, or an address that answers only once: Chrome's page stays
+    const doc = plain(text, 'XML', (error.querySelector('div') || error).textContent.trim());
+    if (!doc) return null;
+    // The page has no body to draw in. It moves into a new one, where "Raw" shows it.
+    const html = document.createElementNS(xhtml, 'html');
+    const body = document.createElementNS(xhtml, 'body');
+    const page = document.documentElement;
+    document.replaceChild(html, page);
+    html.append(body);
+    body.append(page);
+    return doc;
+  }
+
   function readText() {
     const pre = document.querySelector('body > pre');
     if (!pre) return null;
@@ -77,20 +118,8 @@
     if (isJson || /^\s*[{[]/.test(text)) {
       const error = JV.validate(text);
       if (!error) return JV.json(text);
-      // Invalid JSON is shown as plain text under the error. Text that only looks like JSON is left alone.
-      const rows = text.split('\n');
-      if (!isJson || rows.length > JV.MAX_LINES) return null;
-      const zeros = new Int32Array(rows.length);
-      return {
-        kind: zeros, depth: zeros, parent: zeros.map(() => -1), pair: zeros,
-        parts: (i) => [['txt', rows[i]]],
-        path: () => '',
-        value: (i) => rows[i],
-        all: () => text,
-        error: error.message,
-        // ponytail: Chrome names the place in most messages, "... (line 3 column 5)"; without it the first line is taken.
-        errorLine: (/line (\d+)/.exec(error.message)?.[1] ?? 1) - 1,
-      };
+      // Text that only looks like JSON is left alone.
+      return isJson ? plain(text, 'JSON', error.message) : null;
     }
     // Chrome opens RSS and some other XML as plain text.
     if (!/^\s*<[?!\p{L}_]/u.test(text)) return null;

@@ -111,7 +111,7 @@ JV.render = (doc, settings) => {
     }
     search.placeholder = JV.t('search');
     search.setAttribute('aria-label', JV.t('search'));
-    if (doc.error) problem.textContent = JV.t('invalid', doc.error);
+    if (doc.error) problem.textContent = JV.t('invalid', ...doc.error);
     showCount();
   }
 

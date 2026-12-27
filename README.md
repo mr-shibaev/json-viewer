@@ -3,7 +3,7 @@
 [Русский](README.ru.md)
 
 A Chrome extension for viewing JSON and XML: highlighting, folding, search, path to any line, light and dark themes, English and Russian interface.
-It runs locally and sends nothing over the network. The extension itself has no dependencies; the tools in `package.json` are only for tests.
+It runs locally and sends your data nowhere. The extension itself has no dependencies; the tools in `package.json` are only for tests.
 
 This is a small independent project with no company behind it. It does not collect, send or save your data.
 You can read all the code here and install the extension from source.
@@ -40,7 +40,11 @@ so it is written as `*[local-name()='entry']`; such a path works in strict tools
 While an XML page loads, it stays hidden under a moving bar: Chrome spends most of the loading time on drawing
 the unfinished page, so a big file opens many times faster this way.
 
-SVG images, XHTML pages and XML with errors are left as they are.
+XML with errors is shown as plain text under the error, at the line with it. Chrome does not keep the text of such a page,
+so the extension asks the same address for it again, from the browser's cache when it is there. This is the only request
+the extension ever makes. When it fails (a local file, a link that works once), Chrome's own error page stays.
+
+SVG images and XHTML pages are left as they are.
 Chrome does not give extensions the DOCTYPE of an XML page, or a declaration without an encoding, so they are not shown.
 
 ## Structure
