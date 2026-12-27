@@ -33,4 +33,22 @@ const xml = (count) => '<?xml version="1.0" encoding="UTF-8"?>\n<users>' + list(
     + `<tags><tag>${r.tags[0]}</tag><tag>${r.tags[1]}</tag></tags><address city="${r.address.city}"><zip>${r.address.zip}</zip></address></user>`;
 }).join('') + '</users>';
 
-module.exports = { json, xml };
+// Flat records, about 30 MB in each format. The counts differ, because XML takes more text for a record.
+const person = (i) => ({
+  id: i,
+  name: 'User ' + String(i).padStart(8, '0'),
+  email: `user${i}@example.com`,
+  city: 'Город ' + (i % 100),
+  note: `Request ${i} is done, ${words[i % 7]} and ${words[(i + 3) % 7]} were checked`,
+  score: i * 1.37,
+  active: i % 3 === 0,
+});
+const big = {
+  json: () => JSON.stringify(list(160000, person)),
+  xml: () => '<?xml version="1.0" encoding="UTF-8"?>\n<records>' + list(130000, (i) => {
+    const p = person(i);
+    return `<record id="${i}"><name>${p.name}</name><email>${p.email}</email><city>${p.city}</city><note>${p.note}</note><score>${p.score}</score><active>${p.active}</active></record>`;
+  }).join('') + '</records>',
+};
+
+module.exports = { json, xml, big };

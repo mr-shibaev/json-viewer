@@ -1,3 +1,4 @@
+const http = require('node:http');
 const { test, expect } = require('./fixtures');
 
 const ignored = {
@@ -15,6 +16,28 @@ for (const [name, [body, type]] of Object.entries(ignored)) {
     await expect(page.locator('#jv')).toHaveCount(0);
   });
 }
+
+test('hides an XML page that is still loading under a moving bar', async ({ page }) => {
+  let finish;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/xml' });
+    res.write('<r><a>1</a>');
+    finish = () => res.end('</r>');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await page.goto(`http://site.test:${server.address().port}/`, { waitUntil: 'commit' });
+  // The bar, and whether the first element of the page is drawn.
+  const state = () => page.evaluate(() => {
+    const root = document.documentElement;
+    return [getComputedStyle(root, '::before').animationName, getComputedStyle(root.firstElementChild).display];
+  });
+  await expect.poll(state).toEqual(['jv-wait', 'none']);
+  finish();
+  await expect(page.locator('#jv')).toBeVisible();
+  expect((await state())[0]).toBe('none');
+  server.closeAllConnections();
+  server.close();
+});
 
 for (const [name, body] of [['JSON', '{"a":[1,2]}'], ['JSON Lines', '{"a":1}\n{"a":2}\n']]) {
   test('opens text/plain with ' + name, async ({ open }) => { await open(body, 'text/plain'); });

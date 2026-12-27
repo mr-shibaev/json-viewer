@@ -36,6 +36,8 @@ JV.themes = {
       control: '#4e5157',
       hover: '#393b40',
       focus: '#3574f0',
+      error: '#402929',
+      errorLine: '#5e3838',
     },
   },
   light: {
@@ -69,6 +71,8 @@ JV.themes = {
       control: '#c9ccd6',
       hover: '#edf3ff',
       focus: '#3574f0',
+      error: '#fff7f7',
+      errorLine: '#fad4d8',
     },
   },
 };

@@ -90,24 +90,31 @@ globalThis.JV = globalThis.JV || {};
 
   const closeTag = (node) => [['br', '</'], ['tag', node.nodeName], ['br', '>']];
 
+  // XPath steps of the nodes asked for so far. They are found for all the children of a parent at once:
+  // counting the siblings again for every line is slow among 100 000 of them.
+  const steps = new Map();
+
   // XPath step, with an index when there are siblings of the same kind.
   function step(node) {
-    // XPath cannot name an element of a default namespace (xmlns="...") directly, so it is matched by local name.
-    const bare = node.nodeType === ELEMENT && node.namespaceURI && !node.prefix;
-    const same = (n) => {
-      if (isText(node)) return isText(n) && !(n.previousSibling && isText(n.previousSibling));
-      if (bare) return n.nodeType === ELEMENT && n.localName === node.localName;
-      return n.nodeName === node.nodeName && n.nodeType === node.nodeType;
-    };
-    while (isText(node) && node.previousSibling && isText(node.previousSibling)) node = node.previousSibling; // one node in XPath
-    let index = 1;
-    for (let n = node.previousSibling; n; n = n.previousSibling) if (same(n)) index++;
-    let more = index > 1;
-    for (let n = node.nextSibling; n && !more; n = n.nextSibling) more = same(n);
-    const name = isText(node) ? 'text()' : node.nodeType === COMMENT ? 'comment()'
-      : node.nodeType === INSTRUCTION ? `processing-instruction('${node.target}')`
-        : bare ? `*[local-name()='${node.localName}']` : node.nodeName;
-    return '/' + name + (more ? '[' + index + ']' : '');
+    if (!steps.has(node)) {
+      const found = [];
+      const count = new Map(); // name -> nodes with it so far
+      for (let n = node.parentNode.firstChild; n; n = n.nextSibling) {
+        const element = n.nodeType === ELEMENT;
+        // XPath cannot name an element of a default namespace (xmlns="...") directly, so it is matched by local name.
+        // That matches the elements with a prefix too, so every element is counted under both names.
+        const local = element && `*[local-name()='${n.localName}']`;
+        const name = isText(n) ? 'text()' : n.nodeType === COMMENT ? 'comment()'
+          : n.nodeType === INSTRUCTION ? `processing-instruction('${n.target}')`
+            : element && n.namespaceURI && !n.prefix ? local : n.nodeName;
+        // Text nodes side by side are one node in XPath.
+        const joined = isText(n) && n.previousSibling && isText(n.previousSibling);
+        for (const key of element ? [n.nodeName, local] : [name]) count.set(key, (count.get(key) || 0) + (joined ? 0 : 1));
+        found.push([n, name, count.get(name)]);
+      }
+      for (const [n, name, index] of found) steps.set(n, '/' + name + (count.get(name) > 1 ? '[' + index + ']' : ''));
+    }
+    return steps.get(node);
   }
 
   // container: a Document, or the element where Chrome keeps the source nodes.

@@ -107,9 +107,16 @@ test('JSON Lines paths start with the number of the document', async ({ open, pa
   await expect(page.locator('.path')).toHaveText('$[1].a');
 });
 
-test('reports invalid JSON', async ({ page, serve }) => {
-  await page.goto(serve('{"a":1,}'));
-  await expect(page.locator('#jv-err')).toContainText('Invalid JSON');
+test('shows invalid JSON as text under the error, at the line with it', async ({ open, page, options }) => {
+  await open('{\n  "a": 1,\n}');
+  const error = page.locator('#jv .err');
+  await expect(error).toContainText('Invalid JSON');
+  await expect(page.locator('.row')).toHaveText([/{$/, /"a": 1,$/, /}$/]);
+  await expect(page.locator('.row.cur')).toHaveText(/}$/);
+  // The error is drawn in the colors of the theme.
+  await expect(error).toHaveCSS('background-color', 'rgb(64, 41, 41)');
+  await options.locator('#theme').selectOption('light');
+  await expect(error).toHaveCSS('background-color', 'rgb(255, 247, 247)');
 });
 
 test('opens a file with more than a million lines and finds the last item', async ({ open, page }) => {

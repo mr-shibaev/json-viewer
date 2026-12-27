@@ -30,13 +30,17 @@ For local files, allow access to file URLs in the extension's details.
 
 Text selected with the mouse can be longer than the screen: it stays while you scroll and is copied in full.
 In a file with several JSON documents (JSON Lines) the path starts with the number of the document: `$[1].name`.
+Invalid JSON is shown as plain text under the error, at the line with the error when Chrome names it.
 
 ## XML
 
 The path is an XPath. An element of a default namespace (`xmlns="..."`) has no name XPath could use,
 so it is written as `*[local-name()='entry']`; such a path works in strict tools too.
 
-SVG images and XHTML pages are left as they are.
+While an XML page loads, it stays hidden under a moving bar: Chrome spends most of the loading time on drawing
+the unfinished page, so a big file opens many times faster this way.
+
+SVG images, XHTML pages and XML with errors are left as they are.
 Chrome does not give extensions the DOCTYPE of an XML page, or a declaration without an encoding, so they are not shown.
 
 ## Structure

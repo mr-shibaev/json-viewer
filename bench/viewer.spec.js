@@ -5,6 +5,8 @@ const documents = require('./documents');
 const pages = {
   JSON: [documents.json.records(), 'application/json'],
   XML: [documents.xml(30000), 'text/xml'],
+  'JSON, 30 MB': [documents.big.json(), 'application/json'],
+  'XML, 30 MB': [documents.big.xml(), 'text/xml'],
 };
 
 for (const [name, [body, type]] of Object.entries(pages)) {

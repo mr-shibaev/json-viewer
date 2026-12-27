@@ -47,7 +47,7 @@ JV.render = (doc, settings) => {
   document.documentElement.classList.add('jv');
 
   let visible = [];
-  let cur = 0;
+  let cur = doc.errorLine || 0;
   let query = '';
   let hits = [];
   let matchCase = false;
@@ -88,7 +88,11 @@ JV.render = (doc, settings) => {
     button('copyValue', (e) => copy(doc.value(cur), e.target)),
   );
   view.append(rows);
-  root.append(top, view, bottom);
+  // What is wrong with a text that could not be read. A click goes to the place.
+  const problem = el('div', 'bar err');
+  problem.setAttribute('role', 'alert');
+  problem.addEventListener('click', () => { if (getSelection().isCollapsed) { cur = doc.errorLine; reveal(cur); } });
+  root.append(top, ...(doc.error ? [problem] : []), view, bottom);
   document.body.append(root);
 
   // Chrome cuts elements taller than about 33.5 million pixels,
@@ -107,6 +111,7 @@ JV.render = (doc, settings) => {
     }
     search.placeholder = JV.t('search');
     search.setAttribute('aria-label', JV.t('search'));
+    if (doc.error) problem.textContent = JV.t('invalid', doc.error);
     showCount();
   }
 
@@ -455,5 +460,6 @@ JV.render = (doc, settings) => {
 
   label();
   refresh();
+  if (doc.error) reveal(cur);
   view.focus();
 };

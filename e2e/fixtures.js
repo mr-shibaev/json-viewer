@@ -7,13 +7,14 @@ const ROOT = path.join(__dirname, '..');
 
 const test = base.extend({
   // serve(body, type) puts a page on the server and returns its address.
+  // A text goes out as UTF-8. Bytes go out as they are, and the page itself names its encoding.
   // The host is not localhost, so like any http site it has no clipboard API.
   serve: [async ({}, use) => {
     const pages = new Map();
     const server = http.createServer((req, res) => {
       const page = pages.get(req.url);
       if (!page) { res.writeHead(404).end(); return; }
-      res.writeHead(200, { 'Content-Type': page.type + '; charset=utf-8' }).end(page.body);
+      res.writeHead(200, { 'Content-Type': page.type + (typeof page.body === 'string' ? '; charset=utf-8' : '') }).end(page.body);
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     await use((body, type = 'application/json') => {

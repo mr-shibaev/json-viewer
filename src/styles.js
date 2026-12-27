@@ -240,15 +240,11 @@ html.jv body > :not(#jv) {
   cursor: pointer;
 }
 
-#jv-err {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  background: #5e3838;
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font: 13px/18px -apple-system, "Segoe UI", sans-serif;
+#jv .err {
+  background: var(--jv-error);
+  border-bottom: 1px solid var(--jv-error-line);
+  cursor: pointer;
+  user-select: text;
 }
 `;
 
