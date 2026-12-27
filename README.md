@@ -26,7 +26,7 @@ For local files, allow access to file URLs in the extension's details.
 | Cmd+F / Ctrl+F | Search |
 | Enter, Cmd+G / Ctrl+G | Next match, with Shift the previous one |
 | Cmd+A, Cmd+C / Ctrl+A, Ctrl+C | Select and copy everything as shown |
-| Option+click / Alt+click an arrow | Collapse a block with everything inside |
+| Option+click / Alt+click the ▼ mark of a block | Collapse the block with every block inside it. On a collapsed block: open everything inside |
 
 The first key in a pair is for Mac, the second for Windows and Linux.
 

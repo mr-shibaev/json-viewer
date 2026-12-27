@@ -19,6 +19,18 @@ test('collapses and expands a block', async ({ open, page }) => {
   await expect(page.locator('.row')).toHaveCount(14);
 });
 
+test('Option+click collapses a block with everything inside, and opens it the same way', async ({ open, page }) => {
+  await open('{"a":{"b":{"c":[1,2]},"d":[3]},"e":1}');
+  await expect(page.locator('.row')).toHaveCount(14);
+  await row(page, '"a"').locator('.arr').click({ modifiers: ['Alt'] });
+  await expect(page.locator('.row')).toHaveCount(4);
+  await row(page, '"a"').locator('.arr').click();
+  await expect(page.locator('.row')).toHaveText([/{$/, /"a": {$/, /"b": {\.\.\.},\s+1$/, /"d": \[\.\.\.]\s+1$/, /},$/, /"e": 1$/, /}$/]);
+  await row(page, '"a"').locator('.arr').click();
+  await row(page, '"a"').locator('.fold').click({ modifiers: ['Alt'] });
+  await expect(page.locator('.row')).toHaveCount(14);
+});
+
 test('collapsing the last block does not freeze the page', async ({ open, page }) => {
   await open(SAMPLE);
   await row(page, '"last"').locator('.arr').click();
@@ -53,6 +65,36 @@ test('moves and folds with the keyboard', async ({ open, page }) => {
   await expect(page.locator('.row')).toHaveCount(9);
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.row')).toHaveCount(14);
+});
+
+test('keys: up, to the parent, the search with Enter, Shift+Enter and Escape, in any keyboard layout', async ({ open, page }) => {
+  await open('{"a":["ab","ab"],"b":"ab"}');
+  const path = page.locator('.path');
+  const count = page.locator('.dim');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await expect(path).toHaveText('$.a[1]');
+  await page.keyboard.press('ArrowUp');
+  await expect(path).toHaveText('$.a[0]');
+  await page.keyboard.press('ArrowLeft'); // from a value to its block
+  await expect(path).toHaveText('$.a');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.row')).toHaveCount(4);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.row')).toHaveCount(7);
+
+  // In a Russian layout the F key types another letter, and Ctrl works like Cmd.
+  await page.evaluate(() => document.querySelector('#jv .view').dispatchEvent(new KeyboardEvent('keydown', { key: 'а', code: 'KeyF', ctrlKey: true, bubbles: true })));
+  await expect(page.locator('#jv input')).toBeFocused();
+  await page.keyboard.type('ab');
+  await expect(count).toHaveText('1 of 3');
+  await page.keyboard.press('Enter');
+  await expect(count).toHaveText('2 of 3');
+  await page.keyboard.press('Shift+Enter');
+  await expect(count).toHaveText('1 of 3');
+  await page.keyboard.press('Escape');
+  await expect(count).toHaveText('');
+  await page.keyboard.press('ArrowDown'); // the keys are back in the document
+  await expect(path).toHaveText('$.a[1]');
 });
 
 test('copies the path, the value and the document', async ({ open, page, clipboard }) => {
