@@ -68,7 +68,7 @@ make images   # заново нарисовать иконки из static/icons
 make build    # архив для Chrome Web Store: dist/json-viewer.zip
 ```
 
-Просто `make` покажет все команды. Юнит-тестам нужен Node 22+.
+Просто `make` покажет все команды. Юнит-тестам нужен Node 26+.
 
 ## Релизы
 

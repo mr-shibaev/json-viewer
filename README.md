@@ -68,7 +68,7 @@ make images   # draw the icons from static/icons/icon.svg, the promo tile and th
 make build    # package for the Chrome Web Store: dist/json-viewer.zip
 ```
 
-`make` alone lists all commands. Unit tests need Node 22+.
+`make` alone lists all commands. Unit tests need Node 26+.
 
 ## Releases
 
