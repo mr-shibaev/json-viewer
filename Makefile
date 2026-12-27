@@ -1,7 +1,7 @@
 ZIP := dist/json-viewer.zip
 VERSION := $(shell node -p "require('./manifest.json').version")
 
-.PHONY: help install lint test e2e check build bump release clean
+.PHONY: help install lint test e2e check bench build bump release clean
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z0-9]+:.*## / {printf "make %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -20,6 +20,10 @@ e2e: ## Run browser tests
 	npx playwright test
 
 check: lint test e2e ## Run the linter and all tests
+
+bench: ## Measure speed: the JSON code in Node, then the viewer in Chromium
+	node --expose-gc bench/format.js
+	npx playwright test -c bench
 
 build: ## Pack the extension for the Chrome Web Store
 	mkdir -p $(dir $(ZIP))

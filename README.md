@@ -55,12 +55,14 @@ Chrome does not give extensions the DOCTYPE of an XML page, or a declaration wit
 | `_locales/` | Name and description for Chrome |
 | `test/` | Unit tests, run by Node |
 | `e2e/` | Tests in a real Chromium with the extension loaded |
+| `bench/` | Speed measurements on big documents, in Node and in Chromium |
 
 ## Development
 
 ```sh
 make install  # once: ESLint and Playwright with Chromium
 make check    # linter, unit tests and browser tests
+make bench    # speed on big documents, to compare before and after a change
 make build    # package for the Chrome Web Store: dist/json-viewer.zip
 ```
 

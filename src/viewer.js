@@ -19,7 +19,9 @@ JV.splitMatches = (text, query, matchCase) => {
 
 // doc: a format object, described in json.js.
 JV.render = (doc, settings) => {
-  const { lines } = doc;
+  const { kind, depth, parent, pair } = doc;
+  const size = kind.length;
+  const folded = new Uint8Array(size); // 1 at the open line of a folded block
   let ROW;
   const el = (tag, cls, txt) => {
     const e = document.createElementNS('http://www.w3.org/1999/xhtml', tag); // XML pages need the namespace
@@ -93,7 +95,7 @@ JV.render = (doc, settings) => {
   // so rows get tighter in huge files with a large font.
   function applySettings(next) {
     JV.settings.apply(next, document.documentElement);
-    ROW = Math.min(JV.settings.rowHeight(next), Math.floor(33e6 / lines.length));
+    ROW = Math.min(JV.settings.rowHeight(next), Math.floor(33e6 / size));
     document.documentElement.style.setProperty('--jv-row', ROW + 'px');
   }
 
@@ -112,9 +114,10 @@ JV.render = (doc, settings) => {
     count.textContent = hits.length ? JV.t('matches', hit + 1, hits.length) : query ? JV.t('noMatches') : '';
   }
 
-  const digits = String(lines.length).length;
+  const digits = String(size).length;
 
   function showRaw() {
+    doc.raw?.();
     lastTop = view.scrollTop;
     root.remove();
     document.documentElement.classList.remove('jv');
@@ -134,9 +137,9 @@ JV.render = (doc, settings) => {
 
   function refresh() {
     visible = [];
-    for (let i = 0; i < lines.length; i++) {
+    for (let i = 0; i < size; i++) {
       visible.push(i);
-      if (lines[i].f) i = lines[i].end;
+      if (folded[i]) i = pair[i];
     }
     rows.style.height = visible.length * ROW + 'px';
     draw();
@@ -173,14 +176,14 @@ JV.render = (doc, settings) => {
   }
 
   function drawRow(i) {
-    const l = lines[i];
+    const open = kind[i] === JV.OPEN;
     const row = el('div', 'row');
     row.dataset.i = i;
     const gut = el('span', 'gut');
     gut.append(el('span', '', String(i + 1).padStart(digits)));
-    gut.append(el('span', 'arr' + (l.t === 'o' ? ' on' : ''), l.t === 'o' ? (l.f ? '▶' : '▼') : ''));
-    const code = el('span', 'code', '  '.repeat(l.d));
-    code.append(...doc.parts(l, l.f).map(drawPart));
+    gut.append(el('span', 'arr' + (open ? ' on' : ''), open ? (folded[i] ? '▶' : '▼') : ''));
+    const code = el('span', 'code', '  '.repeat(depth[i]));
+    code.append(...doc.parts(i, folded[i]).map(drawPart));
     row.append(gut, code);
     return row;
   }
@@ -208,7 +211,7 @@ JV.render = (doc, settings) => {
     }
 
     for (const [i, rec] of drawn) {
-      if (wanted.has(i) && rec.f === lines[i].f && rec.paint === paint) continue;
+      if (wanted.has(i) && rec.f === folded[i] && rec.paint === paint) continue;
       rec.row.remove();
       drawn.delete(i);
     }
@@ -217,7 +220,7 @@ JV.render = (doc, settings) => {
     for (const i of [...wanted.keys()].sort((a, b) => a - b)) {
       let rec = drawn.get(i);
       if (!rec) {
-        rec = { row: drawRow(i), f: lines[i].f, paint };
+        rec = { row: drawRow(i), f: folded[i], paint };
         drawn.set(i, rec);
         fresh.push(rec.row);
       }
@@ -247,16 +250,15 @@ JV.render = (doc, settings) => {
   }
 
   function toggle(i, deep) {
-    const l = lines[i];
-    if (l.t !== 'o') return;
-    l.f = !l.f;
-    if (deep) for (let j = i + 1; j < l.end; j++) if (lines[j].t === 'o') lines[j].f = l.f;
+    if (kind[i] !== JV.OPEN) return;
+    folded[i] ^= 1;
+    if (deep) for (let j = i + 1; j < pair[i]; j++) if (kind[j] === JV.OPEN) folded[j] = folded[i];
     cur = i;
     refresh();
   }
 
   function foldAll(on) {
-    for (const l of lines) if (l.t === 'o') l.f = on && l.d > 0;
+    for (let i = 0; i < size; i++) if (kind[i] === JV.OPEN) folded[i] = on && depth[i] > 0;
     if (on) cur = visibleOwner(cur);
     refresh();
     reveal(cur);
@@ -264,8 +266,8 @@ JV.render = (doc, settings) => {
 
   // Nearest line that is not hidden inside a folded block.
   function visibleOwner(i) {
-    let res = lines[i].t === 'c' && lines[lines[i].open].f ? lines[i].open : i;
-    for (let p = lines[i].p; p >= 0; p = lines[p].p) if (lines[p].f) res = p;
+    let res = kind[i] === JV.CLOSE && folded[pair[i]] ? pair[i] : i;
+    for (let p = parent[i]; p >= 0; p = parent[p]) if (folded[p]) res = p;
     return res;
   }
 
@@ -315,9 +317,9 @@ JV.render = (doc, settings) => {
     hit = -1;
     paint++;
     if (query) {
-      lines.forEach((l, i) => {
-        if (l.t !== 'c' && doc.parts(l, false).some(([cls, txt]) => searchable(cls) && fold(txt).includes(query))) hits.push(i);
-      });
+      for (let i = 0; i < size; i++) {
+        if (kind[i] !== JV.CLOSE && doc.parts(i, false).some(([cls, txt]) => searchable(cls) && fold(txt).includes(query))) hits.push(i);
+      }
     }
     if (hits.length) go(1); else { showCount(); draw(); }
   }
@@ -328,7 +330,7 @@ JV.render = (doc, settings) => {
     else hit = (hit + step + hits.length) % hits.length;
     cur = hits[hit];
     let opened = false;
-    for (let p = lines[cur].p; p >= 0; p = lines[p].p) if (lines[p].f) { lines[p].f = false; opened = true; }
+    for (let p = parent[cur]; p >= 0; p = parent[p]) if (folded[p]) { folded[p] = 0; opened = true; }
     if (opened) refresh();
     showCount();
     reveal(cur);
@@ -354,7 +356,7 @@ JV.render = (doc, settings) => {
   document.addEventListener('keydown', onShortcut, true);
 
   // The text of a line as it is shown, without the limit on long values.
-  const textOf = (i) => '  '.repeat(lines[i].d) + doc.parts(lines[i], lines[i].f).map((p) => p[1]).join('');
+  const textOf = (i) => '  '.repeat(depth[i]) + doc.parts(i, folded[i]).map((p) => p[1]).join('');
 
   // What Cmd+C should copy, or null to leave it to the browser.
   // The browser only knows the rows that exist, so a long selection is put together from the lines.
@@ -403,12 +405,11 @@ JV.render = (doc, settings) => {
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') { allSelected = false; getSelection().removeAllRanges(); return; }
-    const l = lines[cur];
     const pos = posOf(cur);
     if (e.key === 'ArrowDown') cur = visible[Math.min(pos + 1, visible.length - 1)];
     else if (e.key === 'ArrowUp') cur = visible[Math.max(pos - 1, 0)];
-    else if (e.key === 'ArrowLeft') { if (l.t === 'o' && !l.f) toggle(cur); else if (l.t === 'c') cur = l.open; else if (l.p >= 0) cur = l.p; }
-    else if (e.key === 'ArrowRight') { if (l.f) toggle(cur); }
+    else if (e.key === 'ArrowLeft') { if (kind[cur] === JV.OPEN && !folded[cur]) toggle(cur); else if (kind[cur] === JV.CLOSE) cur = pair[cur]; else if (parent[cur] >= 0) cur = parent[cur]; }
+    else if (e.key === 'ArrowRight') { if (folded[cur]) toggle(cur); }
     else return;
     e.preventDefault();
     reveal(cur);

@@ -29,42 +29,60 @@ globalThis.JV = globalThis.JV || {};
     return rows.map((r) => (/^\s/.test(r) ? r.slice(Math.min(shared, r.match(/^\s*/)[0].length)) : r));
   }
 
-  // The line fields t, d, p, n, end, open and f mean the same as in json.js.
-  // node: DOM node. v and cls: text and color of a line that is not an element.
-  // exact: formatting this element would change its text.
-  function toLines(nodes) {
-    const lines = [];
-    const add = (t, node, d, p, more) => {
-      lines.push({ t, node, d, p, n: 0, end: -1, open: -1, f: false, v: null, cls: '', exact: false, ...more });
-      return lines.length - 1;
+  // Besides the arrays of a format, described in json.js:
+  //   node         DOM node of the line, null for the declaration
+  //   text, cls    text and color of a line that is not an element, else null and ''
+  //   count        number of children of an open line
+  //   exact        formatting this element would change its text
+  // declaration: the <?xml ...?> line, or '' if there is none.
+  function toLines(nodes, declaration) {
+    const cols = { kind: [], depth: [], parent: [], pair: [], node: [], text: [], cls: [], count: [], exact: [] };
+    const add = (kind, node, depth, parent, text = null, cls = '') => {
+      cols.kind.push(kind);
+      cols.depth.push(depth);
+      cols.parent.push(parent);
+      cols.pair.push(-1);
+      cols.node.push(node);
+      cols.text.push(text);
+      cols.cls.push(cls);
+      cols.count.push(0);
+      cols.exact.push(false);
+      return cols.kind.length - 1;
     };
 
     function walk(node, d, p) {
-      if (lines.length > JV.MAX_LINES) return;
+      if (cols.kind.length > JV.MAX_LINES) return;
       if (node.nodeType !== ELEMENT) {
         const [cls, text] = source(node);
-        for (const v of splitLines(text)) add('v', node, d, p, { v, cls });
+        for (const row of splitLines(text)) add(JV.VALUE, node, d, p, row, cls);
         return;
       }
       const all = [...node.childNodes];
       const hasText = all.some((c) => isText(c) && c.data.trim());
-      if (!all.length || (all.length === 1 && isText(all[0]) && !all[0].data.includes('\n'))) { add('v', node, d, p); return; }
+      if (!all.length || (all.length === 1 && isText(all[0]) && !all[0].data.includes('\n'))) { add(JV.VALUE, node, d, p); return; }
 
       const children = all.filter((c) => c.nodeType !== TEXT || c.data.trim());
-      const at = add('o', node, d, p, { n: children.length, exact: hasText || node.getAttribute('xml:space') === 'preserve' });
+      const at = add(JV.OPEN, node, d, p);
+      cols.count[at] = children.length;
+      cols.exact[at] = hasText || node.getAttribute('xml:space') === 'preserve';
       for (const c of children) walk(c, d + 1, at);
-      lines[at].end = add('c', node, d, p, { open: at });
+      const end = add(JV.CLOSE, node, d, p);
+      cols.pair[at] = end;
+      cols.pair[end] = at;
     }
 
+    if (declaration) add(JV.VALUE, null, 0, -1, declaration, 'tag');
     for (const node of nodes) if (node.nodeType !== TEXT) walk(node, 0, -1);
-    return lines.length > JV.MAX_LINES ? null : lines;
+    return cols.kind.length > JV.MAX_LINES ? null : cols;
   }
 
   function openTag(node, selfClosing) {
     const out = [['br', '<'], ['tag', node.nodeName]];
-    for (const a of node.attributes) {
-      const link = /^xmlns(:|$)/.test(a.name) ? undefined : JV.link(a.value);
-      out.push(['', ' '], ['attr', a.name], ['', '='], ['s', '"' + escapeAttribute(a.value) + '"', link]);
+    // By name: going over node.attributes makes an object for every attribute, which is slow in a search.
+    for (const name of node.getAttributeNames()) {
+      const value = node.getAttribute(name);
+      const link = /^xmlns(:|$)/.test(name) ? undefined : JV.link(value);
+      out.push(['', ' '], ['attr', name], ['', '='], ['s', '"' + escapeAttribute(value) + '"', link]);
     }
     out.push(['br', selfClosing ? '/>' : '>']);
     return out;
@@ -97,63 +115,53 @@ globalThis.JV = globalThis.JV || {};
   // Returns the format object, or null when the file is too large.
   JV.xml = (container, declaration) => {
     const nodes = [...container.childNodes];
-    const lines = toLines(nodes);
-    if (!lines) return null;
+    const cols = toLines(nodes, declaration);
+    if (!cols) return null;
+    const { kind, depth, parent, pair, node, text, cls, count, exact } = cols;
 
-    if (declaration) {
-      for (const l of lines) {
-        if (l.p >= 0) l.p++;
-        if (l.end >= 0) l.end++;
-        if (l.open >= 0) l.open++;
-      }
-      lines.unshift({ t: 'v', node: null, d: 0, p: -1, n: 0, end: -1, open: -1, f: false, v: declaration, cls: 'tag', exact: false });
-    }
-
-    function parts(l, folded) {
-      if (l.v !== null) return [[l.cls, l.v]];
-      if (l.t === 'c') return closeTag(l.node);
-      if (folded) return [...openTag(l.node), ['fold', '...'], ...closeTag(l.node), ['cnt', '  ' + l.n]];
-      if (l.t === 'o') return openTag(l.node);
-      const text = l.node.firstChild;
-      if (!text) return openTag(l.node, true);
-      return [...openTag(l.node), [...source(text), JV.link(text.data)], ...closeTag(l.node)];
+    function parts(i, folded) {
+      if (text[i] !== null) return [[cls[i], text[i]]];
+      const element = node[i];
+      if (kind[i] === JV.CLOSE) return closeTag(element);
+      if (folded) return [...openTag(element), ['fold', '...'], ...closeTag(element), ['cnt', '  ' + count[i]]];
+      if (kind[i] === JV.OPEN) return openTag(element);
+      const child = element.firstChild;
+      if (!child) return openTag(element, true);
+      return [...openTag(element), [...source(child), JV.link(child.data)], ...closeTag(element)];
     }
 
     function path(i) {
-      let node = lines[i].node;
-      if (!node || node.nodeType === DOCTYPE) return '/';
+      let at = node[i];
+      if (!at || at.nodeType === DOCTYPE) return '/';
       let out = '';
-      for (; node && node !== container; node = node.parentNode) out = step(node) + out;
+      for (; at && at !== container; at = at.parentNode) out = step(at) + out;
       return out;
     }
 
     function pretty(a, b) {
       const out = [];
-      for (let i = a; i <= b; i++) {
-        const l = lines[i];
-        out.push('  '.repeat(l.d - lines[a].d) + parts(l, false).map((p) => p[1]).join(''));
-      }
+      for (let i = a; i <= b; i++) out.push('  '.repeat(depth[i] - depth[a]) + parts(i, false).map((p) => p[1]).join(''));
       return out.join('\n');
     }
 
     // Formatting adds spaces. Where that would change the text, copy the source as it is.
-    const isExact = (a, b) => { for (let i = a; i <= b; i++) if (lines[i].exact) return true; return false; };
+    const isExact = (a, b) => { for (let i = a; i <= b; i++) if (exact[i]) return true; return false; };
 
     function value(i) {
-      const l = lines[lines[i].t === 'c' ? lines[i].open : i];
-      if (!l.node || l.node.nodeType === DOCTYPE) return l.v;
-      if (l.node.nodeType !== ELEMENT) return l.node.data;
-      if (l.t === 'v') return l.node.textContent;
-      const at = lines.indexOf(l);
-      return isExact(at, l.end) ? new XMLSerializer().serializeToString(l.node) : pretty(at, l.end);
+      if (kind[i] === JV.CLOSE) i = pair[i];
+      const at = node[i];
+      if (!at || at.nodeType === DOCTYPE) return text[i];
+      if (at.nodeType !== ELEMENT) return at.data;
+      if (kind[i] === JV.VALUE) return at.textContent;
+      return isExact(i, pair[i]) ? new XMLSerializer().serializeToString(at) : pretty(i, pair[i]);
     }
 
     function all() {
-      if (!isExact(0, lines.length - 1)) return pretty(0, lines.length - 1);
-      const text = nodes.filter((n) => n.nodeType !== TEXT).map((n) => new XMLSerializer().serializeToString(n));
-      return [declaration, ...text].filter(Boolean).join('\n');
+      if (!isExact(0, kind.length - 1)) return pretty(0, kind.length - 1);
+      const sources = nodes.filter((n) => n.nodeType !== TEXT).map((n) => new XMLSerializer().serializeToString(n));
+      return [declaration, ...sources].filter(Boolean).join('\n');
     }
 
-    return { lines, parts, path, value, all };
+    return { kind, depth, parent, pair, parts, path, value, all };
   };
 })();

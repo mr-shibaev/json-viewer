@@ -10,7 +10,13 @@
 
   async function start() {
     const doc = isXml ? readXmlPage() : readText();
-    if (doc) JV.render(doc, await JV.settings.load());
+    if (!doc) return;
+    // Hidden for the wait: otherwise Chrome uses the pause to lay out the whole
+    // original page, which takes seconds for a big one, and the viewer hides it anyway.
+    document.body.hidden = true;
+    const settings = await JV.settings.load();
+    document.body.hidden = false;
+    JV.render(doc, settings);
   }
 
   // Chrome replaces an XML page with its own tree and keeps the parsed source in this element.
@@ -21,7 +27,19 @@
     // The page does not tell whether a declaration without an encoding was there, so only one with it is shown.
     const { xmlVersion, xmlEncoding, xmlStandalone } = document;
     const declaration = xmlEncoding ? `<?xml version="${xmlVersion}" encoding="${xmlEncoding}"${xmlStandalone ? ' standalone="yes"' : ''}?>` : '';
-    return JV.xml(source, declaration);
+    const doc = JV.xml(source, declaration);
+    // Chrome builds its tree when the page has loaded, which takes seconds for a big one,
+    // and skips that when it does not find the element. So the tree waits until it is asked for.
+    if (doc && document.readyState !== 'complete') {
+      const { id } = source;
+      source.removeAttribute('id');
+      doc.raw = () => {
+        if (source.id) return;
+        source.id = id;
+        dispatchEvent(new Event('load'));
+      };
+    }
+    return doc;
   }
 
   function readText() {

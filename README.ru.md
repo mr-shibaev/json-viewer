@@ -55,12 +55,14 @@ Chrome не отдаёт расширениям DOCTYPE страницы с XML 
 | `_locales/` | Название и описание для Chrome |
 | `test/` | Юнит-тесты, запускаются в Node |
 | `e2e/` | Тесты в настоящем Chromium с загруженным расширением |
+| `bench/` | Замеры скорости на больших документах, в Node и в Chromium |
 
 ## Разработка
 
 ```sh
 make install  # один раз: ESLint и Playwright с Chromium
 make check    # линтер, юнит-тесты и тесты в браузере
+make bench    # скорость на больших документах, чтобы сравнить до и после изменения
 make build    # архив для Chrome Web Store: dist/json-viewer.zip
 ```
 

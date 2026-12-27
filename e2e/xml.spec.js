@@ -78,6 +78,7 @@ test('raw shows Chrome\'s own XML tree and comes back', async ({ open, page }) =
   await button(page, 'Raw').click();
   await expect(page.locator('#jv')).toHaveCount(0);
   await expect(page.getByText('This XML file does not appear to have any style information')).toBeVisible();
+  await expect(page.locator('.pretty-print')).toContainText('<a>1</a>'); // Chrome builds its tree only now
   await page.getByRole('button', { name: 'Formatted' }).click();
   await expect(row(page, '<a>')).toContainText('<a>1</a>');
 });
