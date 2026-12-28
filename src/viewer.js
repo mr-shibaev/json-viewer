@@ -360,8 +360,20 @@ JV.render = (doc, settings) => {
   }
   document.addEventListener('keydown', onShortcut, true);
 
-  // The text of a line as it is shown, without the limit on long values.
-  const textOf = (i) => '  '.repeat(depth[i]) + doc.parts(i, folded[i]).map((p) => p[1]).join('');
+  // The text of a line, without the limit on long values. A collapsed block is given in full,
+  // with the lines inside it: folding hides lines, it does not change the document.
+  const textOf = (i) => {
+    const out = [];
+    for (let j = i; j <= (folded[i] ? pair[i] : i); j++) out.push('  '.repeat(depth[j]) + doc.parts(j, false).map((p) => p[1]).join(''));
+    return out.join('\n');
+  };
+  // Number of characters in a collapsed row before the mark that stands for the hidden lines.
+  // Up to there the row and the block in full are the same text.
+  const head = (i) => {
+    let n = 2 * depth[i];
+    for (const [cls, txt] of doc.parts(i, true)) { if (cls === 'fold') break; n += txt.length; }
+    return n;
+  };
 
   // What Cmd+C should copy, or null to leave it to the browser.
   // The browser only knows the rows that exist, so a long selection is put together from the lines.
@@ -386,9 +398,13 @@ JV.render = (doc, settings) => {
       r.setEnd(node, offset);
       return r.toString().length;
     };
-    const out = [a.lastChild.textContent.slice(before(a, range.startContainer, range.startOffset))];
-    for (let p = posOf(+a.dataset.i) + 1; p < posOf(+b.dataset.i); p++) out.push(textOf(visible[p]));
-    out.push(b.lastChild.textContent.slice(0, before(b, range.endContainer, range.endOffset)));
+    // A collapsed row at an end of the selection is copied in full when its mark is selected.
+    const [ia, ib] = [+a.dataset.i, +b.dataset.i];
+    const start = before(a, range.startContainer, range.startOffset);
+    const end = before(b, range.endContainer, range.endOffset);
+    const out = [(folded[ia] && start <= head(ia) ? textOf(ia) : a.lastChild.textContent).slice(start)];
+    for (let p = posOf(ia) + 1; p < posOf(ib); p++) out.push(textOf(visible[p]));
+    out.push(folded[ib] && end > head(ib) ? textOf(ib) : b.lastChild.textContent.slice(0, end));
     return out.join('\n');
   }
 

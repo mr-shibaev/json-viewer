@@ -1,6 +1,6 @@
 // Text selection and Cmd+C. Only the rows near the screen exist in the page,
 // so a long selection has to survive scrolling and be copied from the lines.
-const { test, expect, row } = require('./fixtures');
+const { test, expect, row, button } = require('./fixtures');
 
 const numbers = Array.from({ length: 3000 }, (_, i) => i);
 const selected = (page) => page.evaluate(() => getSelection().toString());
@@ -55,6 +55,40 @@ test('Cmd+A and Cmd+C copy the whole document', async ({ open, page, clipboard }
   await page.locator('#jv .view').focus();
   await page.keyboard.press('ControlOrMeta+c');
   expect(await clipboard()).toBe(JSON.stringify(numbers, null, 2));
+});
+
+test('Cmd+A and Cmd+C copy collapsed blocks in full', async ({ open, page, clipboard }) => {
+  const data = { a: { b: [1, 2] }, c: 3 };
+  await open(JSON.stringify(data));
+  await button(page, 'Collapse all').click();
+  await expect(page.locator('.row')).toHaveCount(4);
+  await page.locator('#jv .view').focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('ControlOrMeta+c');
+  expect(await clipboard()).toBe(JSON.stringify(data, null, 2));
+});
+
+test('a selection copies the collapsed blocks in it in full, at its ends too', async ({ open, page, clipboard }) => {
+  const data = { x: 1, a: { b: [1, 2] }, c: { d: 4 }, e: 5 };
+  const lines = JSON.stringify(data, null, 2).split('\n');
+  await open(JSON.stringify(data));
+  await row(page, '"a"').locator('.arr').click();
+  await row(page, '"c"').locator('.arr').click();
+  await expect(page.locator('.row')).toHaveCount(6);
+  // From the start of one line to the end of another, with Shift+click.
+  const copied = async (from, to) => {
+    await row(page, from).locator('.code').evaluate((code) => getSelection().collapse(code.firstChild, 0));
+    const box = await row(page, to).locator('.code').boundingBox();
+    await page.keyboard.down('Shift');
+    await page.mouse.click(box.x + box.width - 3, box.y + 8);
+    await page.keyboard.up('Shift');
+    await page.keyboard.press('ControlOrMeta+c');
+    return (await clipboard()).split('\n');
+  };
+  // A collapsed block in the middle and one at the end.
+  expect(await copied('"x"', '"c"')).toEqual(lines.slice(1, 11));
+  // A collapsed block at the start.
+  expect(await copied('"a"', '"e"')).toEqual(lines.slice(2, 12));
 });
 
 test('copying inside one row is left to the browser', async ({ open, page, clipboard }) => {
