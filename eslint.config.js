@@ -2,7 +2,8 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['dist/', 'test-results/', 'playwright-report/'] },
+  // safari/ holds the Mac app around the extension, as Xcode made it.
+  { ignores: ['dist/', 'test-results/', 'playwright-report/', 'safari/'] },
   js.configs.recommended,
   {
     // The extension: plain scripts that share the JV object.

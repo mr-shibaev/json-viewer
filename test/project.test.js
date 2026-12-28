@@ -17,6 +17,9 @@ test('the version is the same everywhere', () => {
   assert.match(version, /^\d+\.\d+\.\d+$/);
   assert.equal(JSON.parse(read('package.json')).version, version);
   assert.equal(JSON.parse(read('package-lock.json')).version, version);
+  // The Mac app for Safari: its build number and its version.
+  assert.deepEqual(read('safari/JSONViewer.xcodeproj/project.xcproj').match(/"(MARKETING|CURRENT_PROJECT)_VERSION": "[^"]+"/g),
+    [`"CURRENT_PROJECT_VERSION": "${version}"`, `"MARKETING_VERSION": "${version}"`]);
 });
 
 // Keys the code asks for: JV.t('key'), button('key') with its hint, data-text="key" and theme labels.

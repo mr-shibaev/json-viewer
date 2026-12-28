@@ -25,10 +25,16 @@ const XML = `<?xml version="1.0" encoding="UTF-8"?><library name="${LIBRARY.libr
   + '</library>';
 
 test('icons', async ({ page }) => {
-  for (const size of [16, 48, 128]) {
+  const draw = async (size, file) => {
     await page.setContent(`<body style="margin:0">${icon(size)}`);
-    await page.locator('svg').screenshot({ path: path.join(__dirname, `icons/${size}.png`), omitBackground: true });
+    await page.locator('svg').screenshot({ path: path.join(__dirname, file), omitBackground: true });
+  };
+  for (const size of [16, 48, 128]) await draw(size, `icons/${size}.png`);
+  // The Mac app around the Safari extension: its icon in every size, and the picture in its window.
+  for (const size of [16, 32, 128, 256, 512]) {
+    for (const scale of [1, 2]) await draw(size * scale, `../safari/JSONViewer/Assets.xcassets/AppIcon.appiconset/mac-icon-${size}@${scale}x.png`);
   }
+  await draw(256, '../safari/JSONViewer/Resources/Icon.png');
 });
 
 test('promo tile', async ({ page }) => {

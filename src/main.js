@@ -11,8 +11,14 @@
   // Not for JSON: there Chrome starts extensions only when the whole page has arrived.
   // Not for plain text: most of it is not for the viewer.
   const wait = new CSSStyleSheet();
+  // Safari swaps an XML page for its own tree and moves the source into an element outside the page.
+  // That element is found through the root of the page, which is there when the extension starts.
+  const first = document.documentElement;
+  // Safari builds its tree when the page has loaded, a minute for 30 MB. While this is set, it is not told.
+  let held = false;
   if (document.readyState === 'loading') {
     if (isXml) {
+      addEventListener('load', (e) => { if (held) e.stopImmediatePropagation(); }, true);
       wait.replaceSync(`
         :root { display: block; }
         :root > * { display: none; }
@@ -48,15 +54,28 @@
   // Chrome replaces an XML page with its own tree and keeps the parsed source in this element.
   // It is missing when the page draws itself (XHTML, SVG) or has errors.
   function readXmlPage() {
-    const source = document.getElementById('webkit-xml-viewer-source-xml');
+    let source = document.getElementById('webkit-xml-viewer-source-xml');
+    // Safari: its tree is known by this style. The root is still in the page
+    // when the extension started on a page that was already open, and then the source cannot be found.
+    const safari = !source && first !== document.documentElement && !!document.getElementById('xml-viewer-style');
+    if (safari) source = first.parentNode;
     if (!source) return null;
     // The page does not tell whether a declaration without an encoding was there, so only one with it is shown.
     const { xmlVersion, xmlEncoding, xmlStandalone } = document;
     const declaration = xmlEncoding ? `<?xml version="${xmlVersion}" encoding="${xmlEncoding}"${xmlStandalone ? ' standalone="yes"' : ''}?>` : '';
     const doc = JV.xml(source, declaration);
-    // Chrome builds its tree when the page has loaded, which takes seconds for a big one,
-    // and skips that when it does not find the element. So the tree waits until it is asked for.
-    if (doc && document.readyState !== 'complete') {
+    // Both browsers build their tree when the page has loaded, which takes long for a big one.
+    // So the tree waits until it is asked for. Safari is not told that the page has loaded.
+    if (doc && safari) {
+      held = true;
+      doc.raw = () => {
+        if (!held) return;
+        held = false;
+        dispatchEvent(new Event('load'));
+      };
+    }
+    // Chrome skips the tree when it does not find the element.
+    if (doc && !safari && document.readyState !== 'complete') {
       const { id } = source;
       source.removeAttribute('id');
       doc.raw = () => {

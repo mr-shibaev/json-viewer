@@ -17,6 +17,10 @@ for (const [cls, text] of sample) {
   document.getElementById('sample').append(span);
 }
 
+// In Chrome only. The Mac app for Safari goes through the App Store, which lets an app ask for money
+// only as a purchase inside the app. So that app has its own button, and the two pictures are not packed into it.
+document.getElementById('donate').hidden = location.protocol !== 'chrome-extension:';
+
 function apply(settings) {
   JV.settings.apply(settings, document.documentElement);
   document.documentElement.lang = settings.language;

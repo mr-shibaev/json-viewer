@@ -20,6 +20,14 @@ test('settings change open pages at once and are kept', async ({ open, page, opt
   expect(await background()).toBe('rgb(255, 255, 255)');
 });
 
+test('the settings window links to the page for donations, with pictures from the extension itself', async ({ options }) => {
+  const link = options.locator('#donate');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/shibaev');
+  const loaded = (images) => images.map((image) => image.complete && image.naturalWidth > 0 && new URL(image.src).protocol);
+  await expect.poll(() => link.locator('img').evaluateAll(loaded)).toEqual(['chrome-extension:', 'chrome-extension:']);
+});
+
 test('a wrong font size goes back to the default', async ({ options }) => {
   await options.locator('#fontSize').fill('500');
   await options.locator('#fontSize').press('Tab');

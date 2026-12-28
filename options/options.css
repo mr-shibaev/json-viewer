@@ -68,6 +68,16 @@ pre {
   font: var(--jv-font-size)/var(--jv-row) "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
+#donate:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#donate img {
+  border-radius: 6px;
+}
+
 .key { color: var(--jv-key); }
 .string { color: var(--jv-string); }
 .number { color: var(--jv-number); }
