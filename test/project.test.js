@@ -22,6 +22,13 @@ test('the version is the same everywhere', () => {
     [`"CURRENT_PROJECT_VERSION": "${version}"`, `"MARKETING_VERSION": "${version}"`]);
 });
 
+test('the cup in the menu of the viewer is the one on the donation button', () => {
+  require('../static/donate/on.js');
+  const button = read('static/donate/button.svg');
+  assert.deepEqual(Object.keys(JV.donate), ['lines', 'body']);
+  for (const d of Object.values(JV.donate)) assert.ok(button.includes(`d="${d}"`));
+});
+
 // Keys the code asks for: JV.t('key'), button('key') with its hint, data-text="key" and theme labels.
 function usedKeys() {
   const keys = new Set();

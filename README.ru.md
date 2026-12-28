@@ -21,6 +21,17 @@
 
 Safari берёт расширение только внутри приложения, поэтому в `safari/` лежит маленькое приложение для Mac вокруг тех же файлов.
 
+Через [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask mr-shibaev/tap/json-viewer
+```
+
+Один раз открой приложение «Fast JSON & XML Viewer». Потом в Safari открой «Настройки», «Расширения», включи расширение
+и разреши ему нужные сайты.
+
+Из исходников:
+
 1. Открой `safari/JSONViewer.xcodeproj` в Xcode и выбери свою команду в Signing & Capabilities.
 2. Запусти `make safari` и открой приложение, которое он назовёт.
 3. В Safari открой «Настройки», «Расширения», включи расширение и разреши ему нужные сайты.
@@ -112,6 +123,7 @@ make bench    # скорость на больших документах, чт�
 make images   # заново нарисовать иконки из static/icons/icon.svg, промо-картинку и скриншоты
 make build    # архив для Chrome Web Store: dist/json-viewer.zip
 make safari   # приложение для Mac с расширением для Safari, нужен Xcode
+make brew     # то же приложение для Homebrew: с подписью Developer ID и проверкой Apple
 ```
 
 Просто `make` покажет все команды. Юнит-тестам нужен Node 26+.
@@ -129,6 +141,11 @@ make release       # ставит тег на коммит и пушит его
 Для Safari открой `safari/JSONViewer.xcodeproj` в Xcode, выбери Product, Archive и отправь архив в App Store Connect.
 В приложении для Mac есть кнопка доната. Это расходуемая встроенная покупка с Product ID `dev.shibaev.jsonviewer.coffee`,
 её нужно создать в App Store Connect; пока App Store о ней не знает, кнопка скрыта.
+
+Для Homebrew запусти `make brew`. Он собирает приложение со ссылкой на донат вместо покупки, подписывает его Developer ID
+и ждёт, пока Apple его проверит. Загрузи архив, который он назовёт, в релиз на GitHub (`gh release upload v1.3.0 <архив>`),
+потом впиши новую версию и контрольную сумму, которую он напечатает, в `Casks/json-viewer.rb` в
+[mr-shibaev/homebrew-tap](https://github.com/mr-shibaev/homebrew-tap).
 
 ## Права
 

@@ -66,7 +66,28 @@ html.jv body > :not(#jv) {
   border-color: var(--jv-focus);
 }
 
+#jv .donate:not([hidden]) {
+  display: flex;
+  margin-left: 4px;
+  border-radius: 4px;
+  color: inherit;
+}
+
+#jv .donate svg {
+  height: 18px;
+}
+
+/* The lines of the cup are black on its own button. Here they take the color of the menu, to show in a dark theme. */
+#jv .donate .lines {
+  fill: currentColor;
+}
+
+#jv .donate .body {
+  fill: #FFDD00;
+}
+
 #jv button:focus-visible,
+#jv .donate:focus-visible,
 #jv input:focus-visible {
   outline: 2px solid var(--jv-focus);
   outline-offset: 0;

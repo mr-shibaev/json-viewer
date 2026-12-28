@@ -56,6 +56,10 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
             }
         }
 
+#if DIRECT
+        // The app from Homebrew (make brew) is not from the App Store and has no purchase: its button opens the donation page.
+        webView.evaluateJavaScript("offer()")
+#else
         // The button is shown only when the App Store knows the purchase and gives its price.
         Task {
             guard let product = try? await Product.products(for: [coffeeIdentifier]).first else {
@@ -65,10 +69,14 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
             let price = String(data: try! JSONEncoder().encode(product.displayPrice), encoding: .utf8)!
             _ = try? await webView.evaluateJavaScript("offer(\(price))")
         }
+#endif
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         if (message.body as! String == "donate") {
+#if DIRECT
+            NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/shibaev")!)
+#else
             Task {
                 guard let coffee = self.coffee,
                       case .success(.verified(let transaction))? = try? await coffee.purchase() else {
@@ -77,6 +85,7 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
                 await transaction.finish()
                 _ = try? await self.webView.evaluateJavaScript("thank()")
             }
+#endif
             return
         }
 

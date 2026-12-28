@@ -1,6 +1,7 @@
 const language = document.getElementById('language');
 const theme = document.getElementById('theme');
 const fontSize = document.getElementById('fontSize');
+const donateIcon = document.getElementById('donateIcon');
 
 for (const [id, l] of Object.entries(JV.languages)) language.append(new Option(l.name, id));
 for (const id of ['auto', ...Object.keys(JV.themes)]) theme.append(new Option('', id));
@@ -17,10 +18,10 @@ for (const [cls, text] of sample) {
   document.getElementById('sample').append(span);
 }
 
-// In Chrome only. The Mac app for Safari goes through the App Store, which lets an app ask for money
-// only as a purchase inside the app. So that app has its own button, and the two pictures are not packed into it:
-// they are asked for only here, or Safari would report them as missing.
-if (location.protocol === 'chrome-extension:') {
+// Not in the Mac app for the App Store, which lets an app ask for money only as a purchase inside the app.
+// That app has its own button, and static/donate/on.js and the two pictures are not packed into it:
+// the pictures are asked for only here, or Safari would report them as missing.
+if (JV.donate) {
   document.getElementById('donate').hidden = false;
   for (const image of document.querySelectorAll('#donate img')) image.src = image.dataset.src;
 }
@@ -50,17 +51,19 @@ function show(settings) {
   language.value = settings.language;
   theme.value = settings.theme;
   if (document.activeElement !== fontSize) fontSize.value = settings.fontSize;
+  donateIcon.checked = settings.donate;
   apply(settings);
 }
 
 async function save() {
-  const settings = JV.settings.clean({ language: language.value, theme: theme.value, fontSize: fontSize.value });
+  const settings = JV.settings.clean({ language: language.value, theme: theme.value, fontSize: fontSize.value, donate: donateIcon.checked });
   apply(settings);
   await chrome.storage.local.set(settings);
 }
 
 language.addEventListener('change', save);
 theme.addEventListener('change', save);
+donateIcon.addEventListener('change', save);
 fontSize.addEventListener('change', async () => {
   await save();
   fontSize.value = (await JV.settings.load()).fontSize;

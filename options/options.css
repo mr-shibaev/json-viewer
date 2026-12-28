@@ -84,6 +84,17 @@ pre {
   position: relative;
 }
 
+/* The switch for the link in the menu of the viewer: a row as wide as the fields above. */
+#donate label {
+  align-self: stretch;
+}
+
+#donateIcon {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--jv-focus);
+}
+
 #qr button {
   position: absolute;
   top: -8px;

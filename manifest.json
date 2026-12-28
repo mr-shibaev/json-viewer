@@ -13,7 +13,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["src/i18n.js", "src/themes.js", "src/settings.js", "src/json.js", "src/xml.js", "src/styles.js", "src/viewer.js", "src/main.js"],
+      "js": ["src/i18n.js", "static/donate/on.js", "src/themes.js", "src/settings.js", "src/json.js", "src/xml.js", "src/styles.js", "src/viewer.js", "src/main.js"],
       "run_at": "document_start"
     }
   ]

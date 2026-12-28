@@ -45,7 +45,26 @@ test('the QR code can be closed and stays closed, the button under it stays', as
   await expect(options.locator('#qr')).toBeHidden();
 });
 
-test('a wrong font size goes back to the default', async ({ options }) => {
+test('the menu has a small link for donations, and the settings take it away', async ({ open, page, options }) => {
+  await open('{"a":1}');
+  const link = page.locator('#jv .top a.donate');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/shibaev');
+  await expect(link).toHaveAttribute('title', 'Buy me a coffee');
+  // The cup of Buy Me a Coffee: a yellow body, and lines in the color of the menu texts so they show in a dark theme too.
+  await expect(link.locator('path.body')).toHaveCSS('fill', 'rgb(255, 221, 0)');
+  await expect(link.locator('path.lines')).toHaveCSS('fill', await link.evaluate((e) => getComputedStyle(e.parentElement).color));
+  expect((await link.boundingBox()).height).toBeLessThanOrEqual(18);
+
+  await expect(options.locator('#donateIcon')).toBeChecked();
+  await options.locator('#donateIcon').uncheck();
+  await expect(link).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#jv')).toBeVisible();
+  await expect(link).toBeHidden();
+});
+
+test('a wrong font size goes back to the default',async ({ options }) => {
   await options.locator('#fontSize').fill('500');
   await options.locator('#fontSize').press('Tab');
   await expect(options.locator('#fontSize')).toHaveValue('13');

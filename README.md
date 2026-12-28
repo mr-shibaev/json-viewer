@@ -21,6 +21,17 @@ For local files, allow access to file URLs in the extension's details.
 
 Safari takes an extension only inside an app, so `safari/` holds a small Mac app around the same files.
 
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask mr-shibaev/tap/json-viewer
+```
+
+Open the app "Fast JSON & XML Viewer" once. Then in Safari open Settings, Extensions, turn the extension on
+and allow it on the websites you want.
+
+From source:
+
 1. Open `safari/JSONViewer.xcodeproj` in Xcode and pick your own team under Signing & Capabilities.
 2. Run `make safari` and open the app it names.
 3. In Safari open Settings, Extensions, turn the extension on and allow it on the websites you want.
@@ -112,6 +123,7 @@ make bench    # speed on big documents, to compare before and after a change
 make images   # draw the icons from static/icons/icon.svg, the promo tile and the screenshots again
 make build    # package for the Chrome Web Store: dist/json-viewer.zip
 make safari   # the Mac app with the extension for Safari, needs Xcode
+make brew     # the same app for Homebrew: signed with Developer ID and checked by Apple
 ```
 
 `make` alone lists all commands. Unit tests need Node 26+.
@@ -129,6 +141,11 @@ GitHub then runs the tests and publishes a release with the archive. Upload that
 For Safari, open `safari/JSONViewer.xcodeproj` in Xcode, choose Product, Archive and send the archive to App Store Connect.
 The Mac app has a button for donations. It is a consumable in-app purchase with the product ID `dev.shibaev.jsonviewer.coffee`,
 made in App Store Connect; until the App Store knows it, the button stays hidden.
+
+For Homebrew, run `make brew`. It builds the app with the donation link in place of the purchase, signs it with Developer ID
+and waits until Apple has checked it. Upload the archive it names to the GitHub release (`gh release upload v1.3.0 <archive>`),
+then write the new version and the checksum it prints into `Casks/json-viewer.rb` of
+[mr-shibaev/homebrew-tap](https://github.com/mr-shibaev/homebrew-tap).
 
 ## Permissions
 

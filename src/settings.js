@@ -2,7 +2,8 @@
 globalThis.JV = globalThis.JV || {};
 
 JV.settings = {
-  defaults: { language: 'en', theme: 'auto', fontSize: 13 }, // theme: 'auto' or an id from themes.js
+  // theme: 'auto' or an id from themes.js. donate: whether the menu of the viewer has the link for donations.
+  defaults: { language: 'en', theme: 'auto', fontSize: 13, donate: true },
 
   async load() {
     try { return this.clean(await chrome.storage.local.get(this.defaults)); } catch { return { ...this.defaults }; }
@@ -14,6 +15,7 @@ JV.settings = {
       language: Object.hasOwn(JV.languages, raw.language) ? raw.language : this.defaults.language,
       theme: Object.hasOwn(JV.themes, raw.theme) ? raw.theme : 'auto',
       fontSize: size >= 10 && size <= 24 ? size : this.defaults.fontSize,
+      donate: raw.donate !== false,
     };
   },
 

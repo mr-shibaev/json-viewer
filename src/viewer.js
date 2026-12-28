@@ -79,6 +79,24 @@ JV.render = (doc, settings) => {
     button('copyAll', (e) => copy(doc.all(), e.target)),
     button('raw', showRaw),
   );
+  // A link for donations at the far right: the small cup of Buy Me a Coffee.
+  // Only where static/donate/on.js is packed, which also holds the cup, and the settings can take it away.
+  const coffee = el('a', 'donate');
+  if (JV.donate) {
+    coffee.href = 'https://buymeacoffee.com/shibaev';
+    coffee.target = '_blank';
+    coffee.rel = 'noopener';
+    const cup = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    cup.setAttribute('viewBox', '0 0 16.58 24');
+    for (const [part, d] of Object.entries(JV.donate)) {
+      const shape = document.createElementNS(cup.namespaceURI, 'path');
+      shape.setAttribute('class', part);
+      shape.setAttribute('d', d);
+      cup.append(shape);
+    }
+    coffee.append(cup);
+    top.append(coffee);
+  }
   // Shown over the original page to come back from it.
   const back = button('formatted', showFormatted);
   back.id = 'jv-back';
@@ -109,6 +127,9 @@ JV.render = (doc, settings) => {
       b.title = JV.t(key + 'Hint');
       if (icon) b.setAttribute('aria-label', b.title);
     }
+    coffee.hidden = !settings.donate;
+    coffee.title = JV.t('donate');
+    coffee.setAttribute('aria-label', coffee.title);
     search.placeholder = JV.t('search');
     search.setAttribute('aria-label', JV.t('search'));
     if (doc.error) problem.textContent = JV.t('invalid', ...doc.error);

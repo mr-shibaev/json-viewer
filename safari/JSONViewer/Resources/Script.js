@@ -22,10 +22,11 @@ function openPreferences() {
 document.querySelector("button.open-preferences").addEventListener("click", openPreferences);
 
 // The donation. The app calls offer when the App Store has given the price, and thank after a purchase.
+// The app from Homebrew calls offer with no price: its button opens the donation page.
 const donate = document.querySelector("button.donate");
 
 function offer(price) {
-    donate.innerText = `Buy me a coffee: ${price}`;
+    if (price) donate.innerText = `Buy me a coffee: ${price}`;
     donate.hidden = false;
 }
 

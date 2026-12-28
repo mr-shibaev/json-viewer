@@ -38,6 +38,8 @@ JV.languages = {
       fontSize: 'Font size',
       sample: 'Preview',
       hideQr: 'Hide the QR code',
+      donate: 'Buy me a coffee',
+      donateIcon: 'Coffee icon in the viewer menu',
     },
   },
   ru: {
@@ -75,6 +77,8 @@ JV.languages = {
       fontSize: 'Размер шрифта',
       sample: 'Пример',
       hideQr: 'Скрыть QR-код',
+      donate: 'Угостить автора кофе',
+      donateIcon: 'Значок кофе в меню просмотра',
     },
   },
 };
