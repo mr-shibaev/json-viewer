@@ -37,6 +37,7 @@ JV.languages = {
       themeLight: 'Light',
       fontSize: 'Font size',
       sample: 'Preview',
+      hideQr: 'Hide the QR code',
     },
   },
   ru: {
@@ -73,6 +74,7 @@ JV.languages = {
       themeLight: 'Светлая',
       fontSize: 'Размер шрифта',
       sample: 'Пример',
+      hideQr: 'Скрыть QR-код',
     },
   },
 };

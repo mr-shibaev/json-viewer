@@ -21,11 +21,28 @@ test('settings change open pages at once and are kept', async ({ open, page, opt
 });
 
 test('the settings window links to the page for donations, with pictures from the extension itself', async ({ options }) => {
-  const link = options.locator('#donate');
-  await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/shibaev');
+  const links = options.locator('#donate a');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/shibaev');
+  }
   const loaded = (images) => images.map((image) => image.complete && image.naturalWidth > 0 && new URL(image.src).protocol);
-  await expect.poll(() => link.locator('img').evaluateAll(loaded)).toEqual(['chrome-extension:', 'chrome-extension:']);
+  await expect.poll(() => links.locator('img').evaluateAll(loaded)).toEqual(['chrome-extension:', 'chrome-extension:']);
+});
+
+test('the settings window links to the code on GitHub', async ({ options }) => {
+  await expect(options.locator('#github')).toBeVisible();
+  await expect(options.locator('#github')).toHaveText('GitHub');
+  await expect(options.locator('#github')).toHaveAttribute('href', 'https://github.com/mr-shibaev/json-viewer');
+});
+
+test('the QR code can be closed and stays closed, the button under it stays', async ({ options }) => {
+  await options.locator('#qr button').click();
+  await expect(options.locator('#qr')).toBeHidden();
+  await options.reload();
+  await expect(options.locator('#donate a').last()).toBeVisible();
+  await expect(options.locator('#qr')).toBeHidden();
 });
 
 test('a wrong font size goes back to the default', async ({ options }) => {

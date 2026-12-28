@@ -55,7 +55,7 @@ XML with errors is shown as plain text under the error, at the line with it. Chr
 so the extension asks the same address for it again, from the browser's cache when it is there. This is the only request
 the extension ever makes. When it fails (a local file, a link that works once), Chrome's own error page stays.
 
-Safari draws its own tree over an XML page when the page has loaded, which takes it about a minute for 30 MB.
+Safari draws its own tree over an XML page when the page has loaded, which takes it about three minutes for 30 MB.
 The extension takes the source first and Safari's tree is built only when you ask for "Raw", so the same file opens in under two seconds.
 
 SVG images and XHTML pages are left as they are.
@@ -69,11 +69,15 @@ Time from opening a 30 MB document to the moment it is drawn:
 |---|---|---|---|
 | JSON, 30 MB | Chrome | 48 s | 4.1 s |
 | XML, 30 MB | Chrome | 44 s | 2.4 s |
-| XML, 30 MB | Safari | about 60 s | 1.8 s |
 
-Alone, Chrome shows JSON as plain text and XML as its own tree; Safari was measured on XML only.
+Alone, Chrome shows JSON as plain text and XML as its own tree.
+`make bench` prints the times with the extension.
+
+Safari does not let a test read the times of a page without the extension, so there the measure is how long the process of the page stays busy.
+Alone, it is busy for 11 s with the JSON and for about three minutes with the XML (170 to 244 s in three runs).
+With the extension the same XML is on the screen in 1.8 s.
+
 Measured on a MacBook Pro with M2 Max, Chrome for Testing 161 and Safari 27.3, with the documents of `make bench` from a local server.
-`make bench` prints the times with the extension in Chrome.
 
 ## Structure
 
@@ -134,8 +138,9 @@ Theme colors follow the open IntelliJ Platform schemes. This project is not affi
 
 If the viewer saves you time, you can buy me a coffee.
 
-<a href="https://buymeacoffee.com/shibaev"><img src="static/donate/button.svg" alt="Buy Me a Coffee" height="45"></a>
 <a href="https://buymeacoffee.com/shibaev"><img src="static/donate/qr.png" alt="QR code of the same link" width="140"></a>
+
+<a href="https://buymeacoffee.com/shibaev"><img src="static/donate/button.svg" alt="Buy Me a Coffee" height="45"></a>
 
 ## Privacy
 

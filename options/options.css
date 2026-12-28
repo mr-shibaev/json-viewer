@@ -70,12 +70,59 @@ pre {
 
 #donate:not([hidden]) {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  gap: 8px;
 }
 
 #donate img {
+  display: block;
   border-radius: 6px;
+}
+
+#qr {
+  position: relative;
+}
+
+#qr button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  font: 14px/18px sans-serif;
+  color: inherit;
+  background: var(--jv-field);
+  border: 1px solid var(--jv-control);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#qr button:focus-visible {
+  outline: 2px solid var(--jv-focus);
+}
+
+/* As wide as the button for donations above it. */
+#github {
+  box-sizing: border-box;
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 151px;
+  height: 36px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  background: var(--jv-field);
+  border: 1px solid var(--jv-control);
+  border-radius: 9px;
+}
+
+#github:focus-visible {
+  outline: 2px solid var(--jv-focus);
 }
 
 .key { color: var(--jv-key); }

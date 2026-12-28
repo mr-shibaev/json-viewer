@@ -14,7 +14,7 @@
   // Safari swaps an XML page for its own tree and moves the source into an element outside the page.
   // That element is found through the root of the page, which is there when the extension starts.
   const first = document.documentElement;
-  // Safari builds its tree when the page has loaded, a minute for 30 MB. While this is set, it is not told.
+  // Safari builds its tree when the page has loaded, minutes for 30 MB. While this is set, it is not told.
   let held = false;
   if (document.readyState === 'loading') {
     if (isXml) {

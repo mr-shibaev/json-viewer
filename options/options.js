@@ -21,6 +21,14 @@ for (const [cls, text] of sample) {
 // only as a purchase inside the app. So that app has its own button, and the two pictures are not packed into it.
 document.getElementById('donate').hidden = location.protocol !== 'chrome-extension:';
 
+// The QR code can be closed, and it stays closed. The button under it is always there.
+const qr = document.getElementById('qr');
+qr.hidden = localStorage.qr === 'off';
+qr.querySelector('button').addEventListener('click', () => {
+  qr.hidden = true;
+  localStorage.qr = 'off';
+});
+
 function apply(settings) {
   JV.settings.apply(settings, document.documentElement);
   document.documentElement.lang = settings.language;
@@ -30,6 +38,8 @@ function apply(settings) {
     o.text = o.value === 'auto' ? JV.t('themeAuto') : JV.t(JV.themes[o.value].label);
   }
   document.getElementById('sample').setAttribute('aria-label', JV.t('sample'));
+  qr.querySelector('button').title = JV.t('hideQr');
+  qr.querySelector('button').setAttribute('aria-label', JV.t('hideQr'));
 }
 
 function show(settings) {
