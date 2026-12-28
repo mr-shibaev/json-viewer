@@ -18,8 +18,12 @@ for (const [cls, text] of sample) {
 }
 
 // In Chrome only. The Mac app for Safari goes through the App Store, which lets an app ask for money
-// only as a purchase inside the app. So that app has its own button, and the two pictures are not packed into it.
-document.getElementById('donate').hidden = location.protocol !== 'chrome-extension:';
+// only as a purchase inside the app. So that app has its own button, and the two pictures are not packed into it:
+// they are asked for only here, or Safari would report them as missing.
+if (location.protocol === 'chrome-extension:') {
+  document.getElementById('donate').hidden = false;
+  for (const image of document.querySelectorAll('#donate img')) image.src = image.dataset.src;
+}
 
 // The QR code can be closed, and it stays closed. The button under it is always there.
 const qr = document.getElementById('qr');

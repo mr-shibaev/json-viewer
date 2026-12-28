@@ -56,7 +56,7 @@ so the extension asks the same address for it again, from the browser's cache wh
 the extension ever makes. When it fails (a local file, a link that works once), Chrome's own error page stays.
 
 Safari draws its own tree over an XML page when the page has loaded, which takes it about three minutes for 30 MB.
-The extension takes the source first and Safari's tree is built only when you ask for "Raw", so the same file opens in under two seconds.
+The extension takes the source first and Safari's tree is built only when you ask for "Raw", so the same file opens in two or three seconds.
 
 SVG images and XHTML pages are left as they are.
 The browsers do not give extensions the DOCTYPE of an XML page, or a declaration without an encoding, so they are not shown.
@@ -73,9 +73,13 @@ Time from opening a 30 MB document to the moment it is drawn:
 Alone, Chrome shows JSON as plain text and XML as its own tree.
 `make bench` prints the times with the extension.
 
-Safari does not let a test read the times of a page without the extension, so there the measure is how long the process of the page stays busy.
-Alone, it is busy for 11 s with the JSON and for about three minutes with the XML (170 to 244 s in three runs).
-With the extension the same XML is on the screen in 1.8 s.
+Safari does not let a test read the times of a page without the extension, so there the measure is the processor time
+the process of the page uses until it is done:
+
+| Document | Safari alone | With the extension |
+|---|---|---|
+| JSON, 30 MB | 5.7 s | 0.5 s |
+| XML, 30 MB | 184 to 247 s | 1.7 to 3.1 s |
 
 Measured on a MacBook Pro with M2 Max, Chrome for Testing 161 and Safari 27.3, with the documents of `make bench` from a local server.
 
