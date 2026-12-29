@@ -40,6 +40,7 @@ JV.languages = {
       hideQr: 'Hide the QR code',
       donate: 'Buy me a coffee',
       donateIcon: 'Coffee icon in the viewer menu',
+      star: 'Star on GitHub',
     },
   },
   ru: {
@@ -79,6 +80,7 @@ JV.languages = {
       hideQr: 'Скрыть QR-код',
       donate: 'Угостить автора кофе',
       donateIcon: 'Значок кофе в меню просмотра',
+      star: 'Звезда на GitHub',
     },
   },
 };

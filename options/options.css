@@ -68,25 +68,27 @@ pre {
   font: var(--jv-font-size)/var(--jv-row) "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
-#donate:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-#donate img {
+#qr img,
+#coffee img {
   display: block;
   border-radius: 6px;
 }
 
 #qr {
   position: relative;
+  justify-self: center;
 }
 
-/* The switch for the link in the menu of the viewer: a row as wide as the fields above. */
-#donate label {
-  align-self: stretch;
+/* The button for donations and the link to GitHub, side by side. */
+#links {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* The switch for the link in the menu of the viewer. Its row is hidden where there are no donations. */
+label[hidden] {
+  display: none;
 }
 
 #donateIcon {
@@ -114,17 +116,18 @@ pre {
   outline: 2px solid var(--jv-focus);
 }
 
-/* As wide as the button for donations above it. */
+/* The same size as the button for donations next to it. The text is small so the Russian one fits in a line. */
 #github {
   box-sizing: border-box;
-  justify-self: center;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  width: 151px;
-  height: 36px;
+  gap: 6px;
+  width: 138px;
+  height: 41px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   color: inherit;
   text-decoration: none;
   background: var(--jv-field);

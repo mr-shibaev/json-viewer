@@ -21,7 +21,7 @@ test('settings change open pages at once and are kept', async ({ open, page, opt
 });
 
 test('the settings window links to the page for donations, with pictures from the extension itself', async ({ options }) => {
-  const links = options.locator('#donate a');
+  const links = options.locator('a[href="https://buymeacoffee.com/shibaev"]');
   await expect(links).toHaveCount(2);
   for (const link of await links.all()) {
     await expect(link).toBeVisible();
@@ -33,15 +33,20 @@ test('the settings window links to the page for donations, with pictures from th
 
 test('the settings window links to the code on GitHub', async ({ options }) => {
   await expect(options.locator('#github')).toBeVisible();
-  await expect(options.locator('#github')).toHaveText('GitHub');
+  await expect(options.locator('#github')).toHaveText('Star on GitHub');
   await expect(options.locator('#github')).toHaveAttribute('href', 'https://github.com/mr-shibaev/json-viewer');
+  // It stands next to the button for donations and is the same size.
+  const coffee = await options.locator('#coffee').boundingBox();
+  const github = await options.locator('#github').boundingBox();
+  expect([github.y, github.width, github.height]).toEqual([coffee.y, coffee.width, coffee.height]);
+  expect(github.x).toBeGreaterThan(coffee.x + coffee.width);
 });
 
 test('the QR code can be closed and stays closed, the button under it stays', async ({ options }) => {
   await options.locator('#qr button').click();
   await expect(options.locator('#qr')).toBeHidden();
   await options.reload();
-  await expect(options.locator('#donate a').last()).toBeVisible();
+  await expect(options.locator('#coffee')).toBeVisible();
   await expect(options.locator('#qr')).toBeHidden();
 });
 
@@ -56,7 +61,8 @@ test('the menu has a small link for donations, and the settings take it away', a
   await expect(link.locator('path.lines')).toHaveCSS('fill', await link.evaluate((e) => getComputedStyle(e.parentElement).color));
   expect((await link.boundingBox()).height).toBeLessThanOrEqual(18);
 
-  await expect(options.locator('#donateIcon')).toBeChecked();
+  // The switch is with the other settings, right under the font size.
+  await expect(options.locator('label:has(#fontSize) + label #donateIcon')).toBeChecked();
   await options.locator('#donateIcon').uncheck();
   await expect(link).toBeHidden();
   await page.reload();

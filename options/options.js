@@ -18,17 +18,19 @@ for (const [cls, text] of sample) {
   document.getElementById('sample').append(span);
 }
 
+const qr = document.getElementById('qr');
+
 // Not in the Mac app for the App Store, which lets an app ask for money only as a purchase inside the app.
 // That app has its own button, and static/donate/on.js and the two pictures are not packed into it:
 // the pictures are asked for only here, or Safari would report them as missing.
 if (JV.donate) {
-  document.getElementById('donate').hidden = false;
-  for (const image of document.querySelectorAll('#donate img')) image.src = image.dataset.src;
+  qr.hidden = localStorage.qr === 'off';
+  document.getElementById('coffee').hidden = false;
+  donateIcon.parentElement.hidden = false;
+  for (const image of document.querySelectorAll('img[data-src]')) image.src = image.dataset.src;
 }
 
 // The QR code can be closed, and it stays closed. The button under it is always there.
-const qr = document.getElementById('qr');
-qr.hidden = localStorage.qr === 'off';
 qr.querySelector('button').addEventListener('click', () => {
   qr.hidden = true;
   localStorage.qr = 'off';
