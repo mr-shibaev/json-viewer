@@ -10,6 +10,10 @@
 
 ## Установка
 
+Chrome: добавь из [Chrome Web Store](https://chromewebstore.google.com/detail/fast-json-xml-viewer/mpjbjpadfbljjdgdanaadboknfpeoonc).
+
+Из исходников:
+
 1. Склонируй репозиторий.
 2. Открой `chrome://extensions` и включи режим разработчика.
 3. Нажми «Загрузить распакованное» и выбери папку репозитория.

@@ -10,6 +10,10 @@ You can read all the code here and install the extension from source.
 
 ## Install
 
+Chrome: add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/fast-json-xml-viewer/mpjbjpadfbljjdgdanaadboknfpeoonc).
+
+From source:
+
 1. Clone the repository.
 2. Open `chrome://extensions` and turn on Developer mode.
 3. Click "Load unpacked" and pick the repository folder.
